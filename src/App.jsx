@@ -1,16 +1,16 @@
 // src/App.jsx  —  Fantasy Survivor · Season 51 Edition
 import { useEffect, useState } from "react";
 
-const SPLASH_VERSION = "s51_week8_results_v1";
+const SPLASH_VERSION = "s51_week9_results_v1";
 
 // ─── Scoring ──────────────────────────────────────────────────────────────────
 // Same placement values as the History page (Season 50): first two out score
 // zero; thereafter each successive placement adds one point until the final
 // three, which increase by two points each. Active players are provisional.
 // When players exit together, torch-snuffing order determines placement.
-const CURRENT_WEEK = 8;
-const ELIMINATIONS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 4, "Jenna Doore": 5, "Alexis Levine": 6, "Linnea Capobianco": 7, "Ori Jean-Charles": 8, "Brady Booker": 9, "Kristin Flickinger": 10, "Danny 'Kilby' Kilby": 11 };
-const ELIMINATION_WEEKS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 3, "Jenna Doore": 4, "Alexis Levine": 5, "Linnea Capobianco": 5, "Ori Jean-Charles": 6, "Brady Booker": 7, "Kristin Flickinger": 8, "Danny 'Kilby' Kilby": 8 };
+const CURRENT_WEEK = 9;
+const ELIMINATIONS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 4, "Jenna Doore": 5, "Alexis Levine": 6, "Linnea Capobianco": 7, "Ori Jean-Charles": 8, "Brady Booker": 9, "Kristin Flickinger": 10, "Danny 'Kilby' Kilby": 11, "Lewis Kelly": 12 };
+const ELIMINATION_WEEKS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 3, "Jenna Doore": 4, "Alexis Levine": 5, "Linnea Capobianco": 5, "Ori Jean-Charles": 6, "Brady Booker": 7, "Kristin Flickinger": 8, "Danny 'Kilby' Kilby": 8, "Lewis Kelly": 9 };
 const COMPLETED_ELIMINATIONS = Object.keys(ELIMINATIONS).length;
 function placementPoints(eliminationOrder, totalCastaways) {
   if (eliminationOrder <= 2) return 0;
@@ -50,6 +50,16 @@ function loadDraft() {
 }
 
 // ─── Season config ────────────────────────────────────────────────────────────
+// Exact final-score ranges after Week 9, based on the remaining placement possibilities.
+// These bounds account for mutually exclusive finishing positions across all nine survivors.
+const FINAL_SCORE_RANGES = {
+  1: { min: 25, max: 36 }, // Miloa / Miller
+  2: { min: 50, max: 76 }, // Jinga / Mackereth
+  3: { min: 50, max: 74 }, // Ojalu / Lestan
+  4: { min: 38, max: 49 }, // Weloki / Wells
+};
+const CHAMPIONSHIP_ELIMINATED = new Set([1, 4]);
+
 const SEASONS = [
   { id: 51, label: "Season 51", totalCastaways: 21, current: true },
   { id: 50, label: "Season 50", totalCastaways: 24 },
@@ -523,7 +533,7 @@ function saveState(s) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
 }
 
-// Verified aired results through Week 8, November 11, 2026.
+// Verified aired results through Week 9, November 18, 2026.
 const TOKA_NAMES = new Set([
   "Aaliyah Puglia", "Thien An Nguyen", "Angelica 'Jelly' Loblack",
   "Brady Booker", "Danny 'Kilby' Kilby", "Devin Way", "Jenna Doore",
@@ -550,7 +560,7 @@ function hydrateCastaways(savedCastaways = []) {
     draftedBy: savedByName.get(base.name)?.draftedBy ?? base.draftedBy ?? null,
     eliminationOrder: ELIMINATIONS[base.name] ?? null,
     eliminatedWeek: ELIMINATION_WEEKS[base.name] ?? null,
-    tribe: (!ELIMINATIONS[base.name] || ["Brady Booker", "Kristin Flickinger", "Danny 'Kilby' Kilby"].includes(base.name)) ? "Tovuto" : Object.entries(currentTribes).find(([, names]) => names.includes(base.name))?.[0] || (TOKA_NAMES.has(base.name) ? "Toka" : "Savu"),
+    tribe: (!ELIMINATIONS[base.name] || ["Brady Booker", "Kristin Flickinger", "Danny 'Kilby' Kilby", "Lewis Kelly"].includes(base.name)) ? "Tovuto" : Object.entries(currentTribes).find(([, names]) => names.includes(base.name))?.[0] || (TOKA_NAMES.has(base.name) ? "Toka" : "Savu"),
     id: i + 1,
   }));
 }
@@ -697,7 +707,7 @@ function Splash({ onDismiss }) {
         The Open Era
       </div>
       <div style={{ maxWidth: 520, fontSize: "clamp(0.7rem, 1.4vw, 0.85rem)", color: "#bbb", lineHeight: 1.7, padding: "0 1rem" }}>
-        Week 8 complete · 21 castaways · 10 remaining. View the results, cast, and league history.
+        Week 9 complete · 21 castaways · 9 remaining. View the results, cast, and league history.
       </div>
 
       <button
@@ -760,7 +770,7 @@ export default function App() {
         <header className="header">
           <div className="logo">
             SURVIVOR<span>FANTASY</span>
-            <sub>{page === "history" ? `History · S${historySeason}` : "S51 · Week 8"}</sub>
+            <sub>{page === "history" ? `History · S${historySeason}` : "S51 · Week 9"}</sub>
           </div>
           <nav className="nav">
             {[
@@ -781,7 +791,7 @@ export default function App() {
         <div className="container">
           {storageError && <p className="hint">Browser saving is unavailable. The confirmed draft remains available from the published site.</p>}
           {page === "overview"  && <Overview castaways={castaways} />}
-          {page === "results"   && <><WeekEight /><WeekSeven /><WeekSix /><WeekFive /><WeekFour /><WeekThree /><WeekTwo /><WeekOne /></>}
+          {page === "results"   && <><WeekNine /><WeekEight /><WeekSeven /><WeekSix /><WeekFive /><WeekFour /><WeekThree /><WeekTwo /><WeekOne /></>}
           {page === "castaways" && <Castaways castaways={castaways} />}
           {page === "draft" && <Draft castaways={castaways} picks={draftPicks} />}
           {page === "scoring" && <Scoring castaways={castaways} />}
@@ -800,7 +810,7 @@ function Draft({ castaways, picks }) {
       <div className="page-subtitle">Draft complete · 5 rounds · 5 players per team</div>
       <div className="panel" style={{ marginBottom: "1.5rem" }}>
         <div className="section-title">All 20 picks confirmed</div>
-        <p className="hint">All four teams have five players. Aaliyah was eliminated in Week 1 and was not drafted. Ana (Jinga) was eliminated in Week 2. Rob and Patt (both Miloa) exited in Week 3. Jenna (Weloki) exited in Week 4; Alexis (Miloa) and Linnea (Ojalu) exited in Week 5. Ori (Weloki) exited in Week 6. Brady (Miloa) exited in Week 7 and later withdrew from the jury. Kristin (Weloki) and Kilby (Ojalu) exited together in Week 8.</p>
+        <p className="hint">All four teams have five players. Aaliyah was eliminated in Week 1 and was not drafted. Ana (Jinga) was eliminated in Week 2. Rob and Patt (both Miloa) exited in Week 3. Jenna (Weloki) exited in Week 4; Alexis (Miloa) and Linnea (Ojalu) exited in Week 5. Ori (Weloki) exited in Week 6. Brady (Miloa) exited in Week 7 and later withdrew from the jury. Kristin (Weloki) and Kilby (Ojalu) exited together in Week 8. Lewis (Weloki) exited in Week 9 after losing the Million-Dollar Coin Flip.</p>
       </div>
       <div className="section-title">Draft Board</div>
       <div style={{ overflowX: "auto", marginBottom: "1.5rem" }}>
@@ -843,7 +853,7 @@ function Scoring({ castaways }) {
   return (
     <div>
       <div className="page-title">Scoring</div>
-      <div className="page-subtitle">Season 51 · After Week 8 · 10 remaining · Placement-based scoring</div>
+      <div className="page-subtitle">Season 51 · After Week 9 · 9 remaining · Placement-based scoring</div>
       <div className="section-title">Team Scores</div>
       <div className="hist-grid">
         {scores.map(team => {
@@ -908,12 +918,12 @@ function Overview({ castaways }) {
   return (
     <div>
       <div className="page-title">Season 51</div>
-      <div className="page-subtitle">Week 8 complete · November 11, 2026</div>
+      <div className="page-subtitle">Week 9 complete · November 18, 2026</div>
       <div className="hist-grid">
         {[
           { label: "Remaining", value: remaining },
           { label: "Eliminated", value: castaways.length - remaining },
-          { label: "Week 8 immunity", value: "Lewis & Sharonda" },
+          { label: "Week 9 immunity", value: "Carter Krull" },
         ].map(item => (
           <div className="panel" key={item.label}>
             <div className="section-title">{item.label}</div>
@@ -921,7 +931,7 @@ function Overview({ castaways }) {
           </div>
         ))}
       </div>
-      <WeekEight compact />
+      <WeekNine compact />
       <div className="section-title">Fantasy Teams</div>
       <div className="hist-grid">
         {TEAMS.map(team => {
@@ -934,6 +944,8 @@ function Overview({ castaways }) {
             <div className="panel" key={team.id}>
               <div style={{ color: team.color, marginBottom: "0.4rem" }}>{team.name}</div>
               <div className="hint">{team.members}</div>
+              <div className="hint" style={{ marginTop: "0.25rem" }}>Final range: {FINAL_SCORE_RANGES[team.id].min}–{FINAL_SCORE_RANGES[team.id].max} pts</div>
+              {CHAMPIONSHIP_ELIMINATED.has(team.id) && <div style={{ color: "#e2a36d", fontSize: "0.64rem", marginTop: "0.35rem", fontWeight: 600 }}>MATHEMATICALLY ELIMINATED</div>}
               {roster.length ? <>
                 <div className="hist-score" style={{ margin: "0.5rem 0" }}>{points} pts</div>
                 <div className="hint">{roster.filter(c => !c.eliminationOrder).length} of {roster.length} remaining</div>
@@ -958,7 +970,7 @@ function Castaways({ castaways }) {
   return (
     <div>
       <div className="page-title">Season 51 Cast</div>
-      <div className="page-subtitle">After Week 8 · 10 remaining · 11 eliminated</div>
+      <div className="page-subtitle">After Week 9 · 9 remaining · 12 eliminated</div>
 
       <div className="section-title">Castaways — {listed.length}</div>
       <div className="castaways-grid">
@@ -1015,6 +1027,26 @@ function CastawayCard({ c }) {
 }
 
 // ─── Week 7 ───────────────────────────────────────────────────────────────────
+function WeekNine({ compact = false }) {
+  return (
+    <div style={{ marginBottom: "1.5rem" }}>
+      {!compact && <><div className="page-title">Week 9</div><div className="page-subtitle">Wilder Than a Cat in a Bathtub · November 18, 2026</div></>}
+      <div className="section-title">Week 9 Results</div>
+      <div className="panel">
+        <div style={{ fontSize: "1rem", marginBottom: "0.6rem" }}>Lewis Kelly (Weloki / Team Wells) was eliminated after losing the Million-Dollar Coin Flip at Tribal Council.</div>
+        <p className="hint">10th place · 10 final fantasy points · 9 remain</p>
+        <ul className="hint" style={{ paddingLeft: "1.2rem", marginTop: "0.8rem", lineHeight: 1.9 }}>
+          <li>Carter Krull won individual immunity.</li>
+          <li>Lewis chose to risk his position on the Million-Dollar Coin Flip; the losing result eliminated him without a vote.</li>
+          <li>The nine remaining castaways now carry 11 provisional fantasy points each.</li>
+          <li>Weloki (Team Wells) and Miloa (Team Miller) are mathematically eliminated from championship contention.</li>
+        </ul>
+        <a className="hint" style={{ color: "#6a9fd8", display: "inline-block", marginTop: "0.8rem" }} href="https://www.paramountplus.com/sneak-peak/survivor-season-51-episode-9-recap/" target="_blank" rel="noopener noreferrer">Official Week 9 recap ↗</a>
+      </div>
+    </div>
+  );
+}
+
 function WeekEight({ compact = false }) {
   return (
     <div style={{ marginBottom: "1.5rem" }}>
@@ -1028,7 +1060,7 @@ function WeekEight({ compact = false }) {
           <li>Jelly played her idol, protecting herself and Devin and cancelling eight votes.</li>
           <li>Cristian's successful Shot in the Dark protected him and Carter; Kristin's was unsuccessful.</li>
           <li>Devin's vote eliminated Kristin and Kilby together. Kristin's torch was snuffed first, then Kilby's; fantasy placements follow that order.</li>
-          <li>Brady withdrew from the jury to address his thumb injury; Kristin and Kilby are the first two jurors.</li>
+          <li>Brady withdrew from the jury to address his thumb injury; Kristin and Kilby joined the jury.</li>
           <li>The 10 active castaways now have 10 provisional fantasy points each.</li>
         </ul>
         <a className="hint" style={{ color: "#6a9fd8", display: "inline-block", marginTop: "0.8rem" }} href="https://www.paramountplus.com/sneak-peak/survivor-season-51-episode-8-recap/" target="_blank" rel="noopener noreferrer">Official Week 8 recap ↗</a>
