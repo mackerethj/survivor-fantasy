@@ -1,16 +1,16 @@
 // src/App.jsx  —  Fantasy Survivor · Season 51 Edition
 import { useEffect, useState } from "react";
 
-const SPLASH_VERSION = "s51_week9_results_v1";
+const SPLASH_VERSION = "s51_week10_results_v1";
 
 // ─── Scoring ──────────────────────────────────────────────────────────────────
 // Same placement values as the History page (Season 50): first two out score
 // zero; thereafter each successive placement adds one point until the final
 // three, which increase by two points each. Active players are provisional.
 // When players exit together, torch-snuffing order determines placement.
-const CURRENT_WEEK = 9;
-const ELIMINATIONS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 4, "Jenna Doore": 5, "Alexis Levine": 6, "Linnea Capobianco": 7, "Ori Jean-Charles": 8, "Brady Booker": 9, "Kristin Flickinger": 10, "Danny 'Kilby' Kilby": 11, "Lewis Kelly": 12 };
-const ELIMINATION_WEEKS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 3, "Jenna Doore": 4, "Alexis Levine": 5, "Linnea Capobianco": 5, "Ori Jean-Charles": 6, "Brady Booker": 7, "Kristin Flickinger": 8, "Danny 'Kilby' Kilby": 8, "Lewis Kelly": 9 };
+const CURRENT_WEEK = 10;
+const ELIMINATIONS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 4, "Jenna Doore": 5, "Alexis Levine": 6, "Linnea Capobianco": 7, "Ori Jean-Charles": 8, "Brady Booker": 9, "Kristin Flickinger": 10, "Danny 'Kilby' Kilby": 11, "Lewis Kelly": 12, "Maggie Nestor": 13, "Carter Krull": 14 };
+const ELIMINATION_WEEKS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 3, "Jenna Doore": 4, "Alexis Levine": 5, "Linnea Capobianco": 5, "Ori Jean-Charles": 6, "Brady Booker": 7, "Kristin Flickinger": 8, "Danny 'Kilby' Kilby": 8, "Lewis Kelly": 9, "Maggie Nestor": 10, "Carter Krull": 10 };
 const COMPLETED_ELIMINATIONS = Object.keys(ELIMINATIONS).length;
 function placementPoints(eliminationOrder, totalCastaways) {
   if (eliminationOrder <= 2) return 0;
@@ -50,13 +50,13 @@ function loadDraft() {
 }
 
 // ─── Season config ────────────────────────────────────────────────────────────
-// Exact final-score ranges after Week 9, based on the remaining placement possibilities.
-// These bounds account for mutually exclusive finishing positions across all nine survivors.
+// Exact final-score ranges after Week 10, based on the remaining placement possibilities.
+// These bounds account for mutually exclusive finishing positions across all seven survivors.
 const FINAL_SCORE_RANGES = {
-  1: { min: 25, max: 36 }, // Miloa / Miller
-  2: { min: 50, max: 76 }, // Jinga / Mackereth
-  3: { min: 50, max: 74 }, // Ojalu / Lestan
-  4: { min: 38, max: 49 }, // Weloki / Wells
+  1: { min: 27, max: 36 }, // Miloa / Miller
+  2: { min: 54, max: 72 }, // Jinga / Mackereth
+  3: { min: 52, max: 67 }, // Ojalu / Lestan
+  4: { min: 40, max: 49 }, // Weloki / Wells
 };
 const CHAMPIONSHIP_ELIMINATED = new Set([1, 4]);
 
@@ -72,7 +72,7 @@ const SEASONS = [
   { id: 43, label: "Season 43", totalCastaways: 18 },
 ];
 
-// Season 51 cast. Results through Week 8 are applied below. Draft assignments use the confirmed published picks.
+// Season 51 cast. Results through Week 10 are applied below. Draft assignments use the confirmed published picks.
 const S51_CASTAWAYS = [
   {
     name: "Aaliyah Puglia",
@@ -533,7 +533,7 @@ function saveState(s) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
 }
 
-// Verified aired results through Week 9, November 18, 2026.
+// Verified aired results through Week 10, November 25, 2026.
 const TOKA_NAMES = new Set([
   "Aaliyah Puglia", "Thien An Nguyen", "Angelica 'Jelly' Loblack",
   "Brady Booker", "Danny 'Kilby' Kilby", "Devin Way", "Jenna Doore",
@@ -560,7 +560,7 @@ function hydrateCastaways(savedCastaways = []) {
     draftedBy: savedByName.get(base.name)?.draftedBy ?? base.draftedBy ?? null,
     eliminationOrder: ELIMINATIONS[base.name] ?? null,
     eliminatedWeek: ELIMINATION_WEEKS[base.name] ?? null,
-    tribe: (!ELIMINATIONS[base.name] || ["Brady Booker", "Kristin Flickinger", "Danny 'Kilby' Kilby", "Lewis Kelly"].includes(base.name)) ? "Tovuto" : Object.entries(currentTribes).find(([, names]) => names.includes(base.name))?.[0] || (TOKA_NAMES.has(base.name) ? "Toka" : "Savu"),
+    tribe: (!ELIMINATIONS[base.name] || ["Brady Booker", "Kristin Flickinger", "Danny 'Kilby' Kilby", "Lewis Kelly", "Maggie Nestor", "Carter Krull"].includes(base.name)) ? "Tovuto" : Object.entries(currentTribes).find(([, names]) => names.includes(base.name))?.[0] || (TOKA_NAMES.has(base.name) ? "Toka" : "Savu"),
     id: i + 1,
   }));
 }
@@ -707,7 +707,7 @@ function Splash({ onDismiss }) {
         The Open Era
       </div>
       <div style={{ maxWidth: 520, fontSize: "clamp(0.7rem, 1.4vw, 0.85rem)", color: "#bbb", lineHeight: 1.7, padding: "0 1rem" }}>
-        Week 9 complete · 21 castaways · 9 remaining. View the results, cast, and league history.
+        Week 10 complete · 21 castaways · 7 remaining. View the results, cast, and league history.
       </div>
 
       <button
@@ -770,7 +770,7 @@ export default function App() {
         <header className="header">
           <div className="logo">
             SURVIVOR<span>FANTASY</span>
-            <sub>{page === "history" ? `History · S${historySeason}` : "S51 · Week 9"}</sub>
+            <sub>{page === "history" ? `History · S${historySeason}` : "S51 · Week 10"}</sub>
           </div>
           <nav className="nav">
             {[
@@ -791,7 +791,7 @@ export default function App() {
         <div className="container">
           {storageError && <p className="hint">Browser saving is unavailable. The confirmed draft remains available from the published site.</p>}
           {page === "overview"  && <Overview castaways={castaways} />}
-          {page === "results"   && <><WeekNine /><WeekEight /><WeekSeven /><WeekSix /><WeekFive /><WeekFour /><WeekThree /><WeekTwo /><WeekOne /></>}
+          {page === "results"   && <><WeekTen /><WeekNine /><WeekEight /><WeekSeven /><WeekSix /><WeekFive /><WeekFour /><WeekThree /><WeekTwo /><WeekOne /></>}
           {page === "castaways" && <Castaways castaways={castaways} />}
           {page === "draft" && <Draft castaways={castaways} picks={draftPicks} />}
           {page === "scoring" && <Scoring castaways={castaways} />}
@@ -810,7 +810,7 @@ function Draft({ castaways, picks }) {
       <div className="page-subtitle">Draft complete · 5 rounds · 5 players per team</div>
       <div className="panel" style={{ marginBottom: "1.5rem" }}>
         <div className="section-title">All 20 picks confirmed</div>
-        <p className="hint">All four teams have five players. Aaliyah was eliminated in Week 1 and was not drafted. Ana (Jinga) was eliminated in Week 2. Rob and Patt (both Miloa) exited in Week 3. Jenna (Weloki) exited in Week 4; Alexis (Miloa) and Linnea (Ojalu) exited in Week 5. Ori (Weloki) exited in Week 6. Brady (Miloa) exited in Week 7 and later withdrew from the jury. Kristin (Weloki) and Kilby (Ojalu) exited together in Week 8. Lewis (Weloki) exited in Week 9 after losing the Million-Dollar Coin Flip.</p>
+        <p className="hint">All four teams have five players. Aaliyah was eliminated in Week 1 and was not drafted. Ana (Jinga) was eliminated in Week 2. Rob and Patt (both Miloa) exited in Week 3. Jenna (Weloki) exited in Week 4; Alexis (Miloa) and Linnea (Ojalu) exited in Week 5. Ori (Weloki) exited in Week 6. Brady (Miloa) exited in Week 7 and later withdrew from the jury. Kristin (Weloki) and Kilby (Ojalu) exited together in Week 8. Lewis (Weloki) exited in Week 9 after losing the Million-Dollar Coin Flip. Maggie (Ojalu) and Carter (Jinga) were voted out in Week 10.</p>
       </div>
       <div className="section-title">Draft Board</div>
       <div style={{ overflowX: "auto", marginBottom: "1.5rem" }}>
@@ -853,7 +853,7 @@ function Scoring({ castaways }) {
   return (
     <div>
       <div className="page-title">Scoring</div>
-      <div className="page-subtitle">Season 51 · After Week 9 · 9 remaining · Placement-based scoring</div>
+      <div className="page-subtitle">Season 51 · After Week 10 · 7 remaining · Placement-based scoring</div>
       <div className="section-title">Team Scores</div>
       <div className="hist-grid">
         {scores.map(team => {
@@ -918,12 +918,12 @@ function Overview({ castaways }) {
   return (
     <div>
       <div className="page-title">Season 51</div>
-      <div className="page-subtitle">Week 9 complete · November 18, 2026</div>
+      <div className="page-subtitle">Week 10 complete · November 25, 2026</div>
       <div className="hist-grid">
         {[
           { label: "Remaining", value: remaining },
           { label: "Eliminated", value: castaways.length - remaining },
-          { label: "Week 9 immunity", value: "Carter Krull" },
+          { label: "Week 10 immunity", value: "Michael Pinsky and Cristian Chavez" },
         ].map(item => (
           <div className="panel" key={item.label}>
             <div className="section-title">{item.label}</div>
@@ -931,7 +931,7 @@ function Overview({ castaways }) {
           </div>
         ))}
       </div>
-      <WeekNine compact />
+      <WeekTen compact />
       <div className="section-title">Fantasy Teams</div>
       <div className="hist-grid">
         {TEAMS.map(team => {
@@ -970,7 +970,7 @@ function Castaways({ castaways }) {
   return (
     <div>
       <div className="page-title">Season 51 Cast</div>
-      <div className="page-subtitle">After Week 9 · 9 remaining · 12 eliminated</div>
+      <div className="page-subtitle">After Week 10 · 7 remaining · 14 eliminated</div>
 
       <div className="section-title">Castaways — {listed.length}</div>
       <div className="castaways-grid">
@@ -1026,7 +1026,25 @@ function CastawayCard({ c }) {
   );
 }
 
-// ─── Week 7 ───────────────────────────────────────────────────────────────────
+// ─── Weekly results ───────────────────────────────────────────────────────────
+function WeekTen({ compact = false }) {
+  return (
+    <div style={{ marginBottom: "1.5rem" }}>
+      {!compact && <><div className="page-title">Week 10</div><div className="page-subtitle">Sorting Hogs · November 25, 2026</div></>}
+      <div className="section-title">Week 10 Results</div>
+      <div className="panel">
+        <div style={{ fontSize: "1rem", marginBottom: "0.6rem" }}>Maggie Nestor (Ojalu / Team Lestan) and Carter Krull (Jinga / Team Mackereth) were voted out at separate Tribal Councils.</div>
+        <ul className="hint" style={{ paddingLeft: "1.2rem", marginTop: "0.8rem", lineHeight: 1.9 }}>
+          <li>Michael Pinsky won the first immunity challenge. Maggie finished 9th with 11 fantasy points after a 7–1–1 vote.</li>
+          <li>Cristian Chavez won the second immunity challenge. Carter finished 8th with 12 fantasy points after a 5–2–1 vote and left with an unused idol.</li>
+          <li>Thien An Nguyen survived the second vote. Seven castaways remain, each with 13 provisional fantasy points.</li>
+        </ul>
+        <a className="hint" style={{ color: "#6a9fd8", display: "inline-block", marginTop: "0.8rem" }} href="https://www.paramountplus.com/sneak-peak/survivor-season-51-episode-10-recap/" target="_blank" rel="noopener noreferrer">Official Week 10 recap ↗</a>
+      </div>
+    </div>
+  );
+}
+
 function WeekNine({ compact = false }) {
   return (
     <div style={{ marginBottom: "1.5rem" }}>
