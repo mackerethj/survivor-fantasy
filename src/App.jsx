@@ -1,7 +1,7 @@
 // src/App.jsx  —  Fantasy Survivor · Season 51 Edition
 import { useEffect, useState } from "react";
 
-const SPLASH_VERSION = "s51_jinga_dynasty_clinched_v1";
+const SPLASH_VERSION = "s51_dynasty_seal_only_v2";
 
 // ─── Scoring ──────────────────────────────────────────────────────────────────
 // Same placement values as the History page (Season 50): first two out score
@@ -687,37 +687,18 @@ const CSS = `
 // ─── Splash ───────────────────────────────────────────────────────────────────
 function Splash({ onDismiss }) {
   return (
-    <main aria-label="Jinga championship celebration" style={{
-      minHeight: "100svh", boxSizing: "border-box",
-      background: "radial-gradient(ellipse at 50% 32%, #12365e 0%, #081b35 37%, #040b17 75%)",
-      color: "#f4e7be", display: "flex", flexDirection: "column",
-      alignItems: "center", justifyContent: "center",
-      padding: "clamp(1.25rem, 3vw, 2.75rem)", gap: "clamp(0.6rem, 1.8vh, 1.25rem)",
-      textAlign: "center",
+    <main aria-label="Jinga Dynasty splash" style={{
+      minHeight: "100svh", boxSizing: "border-box", display: "grid",
+      placeItems: "center", padding: "1.25rem",
+      background: "radial-gradient(circle at center, #102747 0%, #071426 56%, #040a14 100%)",
     }}>
-      <div style={{ letterSpacing: "0.22em", textTransform: "uppercase", fontSize: "clamp(0.65rem, 1.4vw, 0.85rem)", fontWeight: 700, color: "#79d6ff" }}>
-        Fantasy Survivor League · Season 51
-      </div>
-      <img src="/jinga-dynasty.webp" alt="Jinga — The Dynasty crest with blue-eyed tiki mask and six gold championship stars for Seasons 43, 44, 48, 49, 50 and 51. Season 51 is featured at bottom center."
-        width="850" height="850" fetchPriority="high"
-        style={{ display: "block", width: "min(82vw, 48vh, 450px)", maxWidth: "100%", height: "auto", filter: "drop-shadow(0 0 22px rgba(0,153,255,.24))" }} />
-      <div style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.9rem, 5.4vw, 3.75rem)", fontWeight: 900, lineHeight: 1.08, color: "#f8d679" }}>
-        CHAMPIONS AGAIN
-      </div>
-      <div style={{ fontSize: "clamp(.85rem, 1.7vw, 1.05rem)", color: "#dce9f4", lineHeight: 1.5 }}>
-        Team Mackereth has clinched the Season 51 fantasy pool championship.
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", width: "min(100%, 530px)", borderTop: "1px solid #365679", borderBottom: "1px solid #365679", padding: ".8rem 0", gap: ".5rem" }}>
-        {[["6","Titles"],["4","In a row"],["66.7%","Title win rate"]].map(([value,label]) => <div key={label}>
-          <div style={{ color: "#f3cd6a", fontSize: "clamp(1.5rem, 3vw, 2.25rem)", fontWeight: 900, fontFamily: "'Playfair Display', serif" }}>{value}</div>
-          <div style={{ color: "#a9c9e2", marginTop: ".15rem", fontSize: "clamp(.62rem, 1.4vw, .75rem)", letterSpacing: ".08em", textTransform: "uppercase" }}>{label}</div>
-        </div>)}
-      </div>
-      <button onClick={onDismiss} style={{
-        marginTop: ".45rem", background: "#0875b5", border: "1px solid #5acaff", color: "#fff", fontWeight: 700,
-        fontSize: ".85rem", letterSpacing: ".08em", textTransform: "uppercase", padding: ".95rem 2.2rem",
-        borderRadius: "6px", cursor: "pointer", boxShadow: "0 0 24px #0a9eff30",
-      }}>Enter League Hub</button>
+      <button type="button" aria-label="Enter League Hub" onClick={onDismiss}
+        style={{ display: "block", background: "none", border: 0, borderRadius: "50%",
+          padding: 0, cursor: "pointer", maxWidth: "100%", lineHeight: 0 }}>
+        <img src="/jinga-dynasty.webp" alt="Jinga — The Dynasty championship seal"
+          width="850" height="850" fetchPriority="high"
+          style={{ display: "block", width: "min(88vw, 84svh, 680px)", maxWidth: "100%", height: "auto" }} />
+      </button>
     </main>
   );
 }
