@@ -6,8 +6,8 @@ const SPLASH_VERSION = "s51_dynasty_numbered_stars_v4";
 // ─── Scoring ──────────────────────────────────────────────────────────────────
 // Same placement values as the History page (Season 50): first two out score
 // zero; thereafter each successive placement adds one point until the final
-// three, which increase by two points each. Tied final placements receive
-// the same placement points; no arbitrary third-place finisher is assigned.
+// three, which increase by two points each. Tied finalists split the points
+// for the occupied finishing positions equally, mirroring the prize split.
 // When players exit together, torch-snuffing order determines placement.
 const CURRENT_WEEK = 13;
 const ELIMINATIONS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 4, "Jenna Doore": 5, "Alexis Levine": 6, "Linnea Capobianco": 7, "Ori Jean-Charles": 8, "Brady Booker": 9, "Kristin Flickinger": 10, "Danny 'Kilby' Kilby": 11, "Lewis Kelly": 12, "Maggie Nestor": 13, "Carter Krull": 14, "Cristian Chavez": 15, "Thien An Nguyen": 16, "Michael Pinsky": 17, "Angelica 'Jelly' Loblack": 18, "Devin Way": 20, "Eric Macksoud": 20, "Sharonda Cox": 21 };
@@ -21,9 +21,15 @@ function placementPoints(eliminationOrder, totalCastaways) {
   }
   return eliminationOrder - 2;
 }
+function season51PlacementPoints(order, total) {
+  const tiedCount = Object.values(ELIMINATIONS).filter(value => value === order).length;
+  if (tiedCount <= 1) return placementPoints(order, total);
+  const combined = Array.from({ length: tiedCount }, (_, i) => placementPoints(order - i, total)).reduce((sum, points) => sum + points, 0);
+  return combined / tiedCount;
+}
 function calcPoints(c) {
   const total = SEASONS.find(season => season.current).totalCastaways;
-  return c.eliminationOrder == null ? 0 : placementPoints(c.eliminationOrder, total);
+  return c.eliminationOrder == null ? 0 : season51PlacementPoints(c.eliminationOrder, total);
 }
 
 // ─── Teams ────────────────────────────────────────────────────────────────────
@@ -501,7 +507,7 @@ const S51_RESULTS = (() => {
   const placements = Object.entries(ELIMINATIONS).map(([player, place]) => {
     const pickIndex = CONFIRMED_DRAFT.indexOf(player);
     const team = pickIndex < 0 ? null : TEAMS.find(t => t.id === DRAFT_ORDER[pickIndex]);
-    return { place, player, points: placementPoints(place, total), team: team?.name || "NA", teamColor: team?.color || "#555" };
+    return { place, player, points: season51PlacementPoints(place, total), team: team?.name || "NA", teamColor: team?.color || "#555" };
   });
   const scores = TEAMS.map(t => ({ name: t.name, members: t.members, color: t.color, score: placements.filter(p => p.team === t.name).reduce((sum,p) => sum + p.points,0) })).sort((a,b) => b.score - a.score);
   return { season: 51, teamScores: scores.map(t => ({ ...t, winner: t.score === scores[0].score })), placements };
@@ -864,7 +870,7 @@ function Scoring({ castaways }) {
       </div>
       
       <div className="section-title">Scoring Values — Season 51</div>
-      <p className="hint" style={{ marginBottom: "0.8rem" }}>All 21 finishing positions and their point values are shown below. This is the same placement-based rule used for the current standings; final-three placements increase by two points each.</p>
+      <p className="hint" style={{ marginBottom: "0.8rem" }}>All 21 finishing positions and their standard point values are shown below. Where finalists tie, the values for the occupied positions are combined and split equally.</p>
       <div style={{ border: "1px solid rgba(255,255,255,0.07)", borderRadius: 4, overflowX: "auto", marginBottom: "2rem" }}>
         <table className="hist-table" aria-label="Scoring values by finishing position">
           <thead><tr><th>Final Placement</th><th>Elimination Order</th><th style={{ textAlign: "right" }}>Points</th></tr></thead>
@@ -885,7 +891,7 @@ function Scoring({ castaways }) {
         </table>
       </div>
       
-      <p className="hint" style={{ marginTop: "1rem" }}>Both tied second-place finalists receive the same 20 points under placement-based scoring. No third-place finisher is assigned. All team scores are final.</p>
+      <p className="hint" style={{ marginTop: "1rem" }}>The tied second-place finalists split the points for second and third equally: (20 + 18) ÷ 2 = 19 points each, following the show’s prize-splitting method. All team scores are final.</p>
     </div>
   );
 }
@@ -932,7 +938,7 @@ function Overview({ castaways }) {
           );
         })}
       </div>
-      <p className="hint">Scoring: placement-based, matching the History page. First two eliminated earn 0, third earns 1, fourth earns 2; the final three placements receive 2-point increases. Tied second-place finalists each earn 20 points. All scores are final.</p>
+      <p className="hint">Scoring: placement-based, matching the History page. First two eliminated earn 0, third earns 1, fourth earns 2; the final three placements receive 2-point increases. The tied second-place finalists split second- and third-place points equally (19 points each). All scores are final.</p>
     </div>
   );
 }
