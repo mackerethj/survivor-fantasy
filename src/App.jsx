@@ -1,7 +1,7 @@
 // src/App.jsx  —  Fantasy Survivor · Season 51 Edition
 import { useEffect, useState } from "react";
 
-const SPLASH_VERSION = "s51_dynasty_seal_continue_v3";
+const SPLASH_VERSION = "s51_dynasty_numbered_stars_v4";
 
 // ─── Scoring ──────────────────────────────────────────────────────────────────
 // Same placement values as the History page (Season 50): first two out score
@@ -690,9 +690,9 @@ function Splash({ onDismiss }) {
       minHeight: "100svh", boxSizing: "border-box", display: "flex",
       flexDirection: "column", alignItems: "center", justifyContent: "center",
       gap: "1.4rem", padding: "1.25rem",
-      background: "radial-gradient(circle at center, #102747 0%, #071426 56%, #040a14 100%)",
+      background: "#000",
     }}>
-      <img src="/jinga-dynasty.webp" alt="Jinga — The Dynasty seal"
+      <img src="/jinga-dynasty-numbered.webp" alt="Jinga — The Dynasty seal"
         width="850" height="850" fetchPriority="high"
         style={{ display: "block", width: "min(84vw, 68svh, 580px)", maxWidth: "100%", height: "auto" }} />
       <button type="button" onClick={onDismiss} style={{
