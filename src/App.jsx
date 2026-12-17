@@ -6,12 +6,12 @@ const SPLASH_VERSION = "s51_dynasty_numbered_stars_v4";
 // ─── Scoring ──────────────────────────────────────────────────────────────────
 // Same placement values as the History page (Season 50): first two out score
 // zero; thereafter each successive placement adds one point until the final
-// three, which increase by two points each. Active players are provisional.
+// three, which increase by two points each. Tied final placements receive
+// the same placement points; no arbitrary third-place finisher is assigned.
 // When players exit together, torch-snuffing order determines placement.
 const CURRENT_WEEK = 13;
-const ELIMINATIONS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 4, "Jenna Doore": 5, "Alexis Levine": 6, "Linnea Capobianco": 7, "Ori Jean-Charles": 8, "Brady Booker": 9, "Kristin Flickinger": 10, "Danny 'Kilby' Kilby": 11, "Lewis Kelly": 12, "Maggie Nestor": 13, "Carter Krull": 14, "Cristian Chavez": 15, "Thien An Nguyen": 16, "Michael Pinsky": 17, "Angelica 'Jelly' Loblack": 18 };
-const ELIMINATION_WEEKS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 3, "Jenna Doore": 4, "Alexis Levine": 5, "Linnea Capobianco": 5, "Ori Jean-Charles": 6, "Brady Booker": 7, "Kristin Flickinger": 8, "Danny 'Kilby' Kilby": 8, "Lewis Kelly": 9, "Maggie Nestor": 10, "Carter Krull": 10, "Cristian Chavez": 11, "Thien An Nguyen": 12, "Michael Pinsky": 13, "Angelica 'Jelly' Loblack": 13 };
-const COMPLETED_ELIMINATIONS = Object.keys(ELIMINATIONS).length;
+const ELIMINATIONS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 4, "Jenna Doore": 5, "Alexis Levine": 6, "Linnea Capobianco": 7, "Ori Jean-Charles": 8, "Brady Booker": 9, "Kristin Flickinger": 10, "Danny 'Kilby' Kilby": 11, "Lewis Kelly": 12, "Maggie Nestor": 13, "Carter Krull": 14, "Cristian Chavez": 15, "Thien An Nguyen": 16, "Michael Pinsky": 17, "Angelica 'Jelly' Loblack": 18, "Devin Way": 20, "Eric Macksoud": 20, "Sharonda Cox": 21 };
+const ELIMINATION_WEEKS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 3, "Jenna Doore": 4, "Alexis Levine": 5, "Linnea Capobianco": 5, "Ori Jean-Charles": 6, "Brady Booker": 7, "Kristin Flickinger": 8, "Danny 'Kilby' Kilby": 8, "Lewis Kelly": 9, "Maggie Nestor": 10, "Carter Krull": 10, "Cristian Chavez": 11, "Thien An Nguyen": 12, "Michael Pinsky": 13, "Angelica 'Jelly' Loblack": 13, "Devin Way": 13, "Eric Macksoud": 13, "Sharonda Cox": 13 };
 function placementPoints(eliminationOrder, totalCastaways) {
   if (eliminationOrder <= 2) return 0;
   const finalThreeStart = totalCastaways - 2;
@@ -23,9 +23,7 @@ function placementPoints(eliminationOrder, totalCastaways) {
 }
 function calcPoints(c) {
   const total = SEASONS.find(season => season.current).totalCastaways;
-  // All remaining castaways have secured a final-three placement.
-  const provisionalOrder = COMPLETED_ELIMINATIONS + 1;
-  return placementPoints(c.eliminationOrder ?? provisionalOrder, total);
+  return c.eliminationOrder == null ? 0 : placementPoints(c.eliminationOrder, total);
 }
 
 // ─── Teams ────────────────────────────────────────────────────────────────────
@@ -52,15 +50,6 @@ function loadDraft() {
 }
 
 // ─── Season config ────────────────────────────────────────────────────────────
-// Final-score ranges after Jelly finished fourth in fire-making.
-// Eric, Devin and Sharonda are guaranteed seats at Final Tribal Council.
-const FINAL_SCORE_RANGES = {
-  1: { min: 32, max: 36 }, // Miloa / Miller
-  2: { min: 60, max: 64 }, // Jinga / Mackereth
-  3: { min: 53, max: 53 }, // Ojalu / Lestan
-  4: { min: 45, max: 49 }, // Weloki / Wells
-};
-
 const SEASONS = [
   { id: 51, label: "Season 51", totalCastaways: 21, current: true },
   { id: 50, label: "Season 50", totalCastaways: 24 },
@@ -507,7 +496,17 @@ const S43_RESULTS = {
   ],
 };
 
-const HISTORICAL = { 50: S50_RESULTS, 49: S49_RESULTS, 48: S48_RESULTS, 47: S47_RESULTS, 46: S46_RESULTS, 45: S45_RESULTS, 44: S44_RESULTS, 43: S43_RESULTS };
+const S51_RESULTS = (() => {
+  const total = 21;
+  const placements = Object.entries(ELIMINATIONS).map(([player, place]) => {
+    const pickIndex = CONFIRMED_DRAFT.indexOf(player);
+    const team = pickIndex < 0 ? null : TEAMS.find(t => t.id === DRAFT_ORDER[pickIndex]);
+    return { place, player, points: placementPoints(place, total), team: team?.name || "NA", teamColor: team?.color || "#555" };
+  });
+  const scores = TEAMS.map(t => ({ name: t.name, members: t.members, color: t.color, score: placements.filter(p => p.team === t.name).reduce((sum,p) => sum + p.points,0) })).sort((a,b) => b.score - a.score);
+  return { season: 51, teamScores: scores.map(t => ({ ...t, winner: t.score === scores[0].score })), placements };
+})();
+const HISTORICAL = { 51: S51_RESULTS, 50: S50_RESULTS, 49: S49_RESULTS, 48: S48_RESULTS, 47: S47_RESULTS, 46: S46_RESULTS, 45: S45_RESULTS, 44: S44_RESULTS, 43: S43_RESULTS };
 
 const SEASON_WINNERS = [
   { season: 43, winner: "Jinga"  },
@@ -518,6 +517,7 @@ const SEASON_WINNERS = [
   { season: 48, winner: "Jinga"  },
   { season: 49, winner: "Jinga"  },
   { season: 50, winner: "Jinga"  },
+  { season: 51, winner: S51_RESULTS.teamScores[0].name },
 ];
 
 function getChampionshipsThrough(season) {
@@ -561,7 +561,7 @@ function hydrateCastaways(savedCastaways = []) {
     draftedBy: savedByName.get(base.name)?.draftedBy ?? base.draftedBy ?? null,
     eliminationOrder: ELIMINATIONS[base.name] ?? null,
     eliminatedWeek: ELIMINATION_WEEKS[base.name] ?? null,
-    tribe: (!ELIMINATIONS[base.name] || ["Brady Booker", "Kristin Flickinger", "Danny 'Kilby' Kilby", "Lewis Kelly", "Maggie Nestor", "Carter Krull", "Cristian Chavez", "Thien An Nguyen", "Michael Pinsky", "Angelica 'Jelly' Loblack"].includes(base.name)) ? "Tovuto" : Object.entries(currentTribes).find(([, names]) => names.includes(base.name))?.[0] || (TOKA_NAMES.has(base.name) ? "Toka" : "Savu"),
+    tribe: (!ELIMINATIONS[base.name] || ["Brady Booker", "Kristin Flickinger", "Danny 'Kilby' Kilby", "Lewis Kelly", "Maggie Nestor", "Carter Krull", "Cristian Chavez", "Thien An Nguyen", "Michael Pinsky", "Angelica 'Jelly' Loblack", "Devin Way", "Eric Macksoud", "Sharonda Cox"].includes(base.name)) ? "Tovuto" : Object.entries(currentTribes).find(([, names]) => names.includes(base.name))?.[0] || (TOKA_NAMES.has(base.name) ? "Toka" : "Savu"),
     id: i + 1,
   }));
 }
@@ -710,7 +710,7 @@ export default function App() {
     try { return localStorage.getItem(`sf_splash_${SPLASH_VERSION}`) === "1"; } catch { return false; }
   });
   const [page, setPage] = useState("overview");
-  const [historySeason, setHistorySeason] = useState(50);
+  const [historySeason, setHistorySeason] = useState(51);
 
   const [draftPicks] = useState(loadDraft);
   const [storageError, setStorageError] = useState(false);
@@ -785,7 +785,7 @@ function Draft({ castaways, picks }) {
       <div className="page-subtitle">Draft complete · 5 rounds · 5 players per team</div>
       <div className="panel" style={{ marginBottom: "1.5rem" }}>
         <div className="section-title">All 20 picks confirmed</div>
-        <p className="hint">All four teams have five players. Aaliyah was eliminated in Week 1 and was not drafted. Ana (Jinga) was eliminated in Week 2. Rob and Patt (both Miloa) exited in Week 3. Jenna (Weloki) exited in Week 4; Alexis (Miloa) and Linnea (Ojalu) exited in Week 5. Ori (Weloki) exited in Week 6. Brady (Miloa) exited in Week 7 and later withdrew from the jury. Kristin (Weloki) and Kilby (Ojalu) exited together in Week 8. Lewis (Weloki) exited in Week 9 after losing the Million-Dollar Coin Flip. Maggie (Ojalu) and Carter (Jinga) were voted out in Week 10. Cristian (Ojalu) was voted out in Week 11. Thien An (Jinga) was voted out in Week 12. Mike (Ojalu) finished fifth during the finale. Jelly (Jinga) finished fourth after losing the fire-making rematch to Devin (Weloki).</p>
+        <p className="hint">All four teams have five players. Aaliyah was eliminated in Week 1 and was not drafted. Ana (Jinga) was eliminated in Week 2. Rob and Patt (both Miloa) exited in Week 3. Jenna (Weloki) exited in Week 4; Alexis (Miloa) and Linnea (Ojalu) exited in Week 5. Ori (Weloki) exited in Week 6. Brady (Miloa) exited in Week 7 and later withdrew from the jury. Kristin (Weloki) and Kilby (Ojalu) exited together in Week 8. Lewis (Weloki) exited in Week 9 after losing the Million-Dollar Coin Flip. Maggie (Ojalu) and Carter (Jinga) were voted out in Week 10. Cristian (Ojalu) was voted out in Week 11. Thien An (Jinga) was voted out in Week 12. Mike (Ojalu) finished fifth during the finale. Jelly (Jinga) finished fourth after losing the fire-making rematch to Devin (Weloki). All final placements and fantasy scores are confirmed.</p>
       </div>
       <div className="section-title">Draft Board</div>
       <div style={{ overflowX: "auto", marginBottom: "1.5rem" }}>
@@ -828,7 +828,7 @@ function Scoring({ castaways }) {
   return (
     <div>
       <div className="page-title">Scoring</div>
-      <div className="page-subtitle">Season 51 · Finale in progress · 3 remaining · Placement-based scoring</div>
+      <div className="page-subtitle">Season 51 · Final results · Placement-based scoring</div>
       <div className="section-title">Castaway Placement Results — Season 51</div>
       <div style={{ border: "1px solid rgba(255,255,255,0.07)", borderRadius: 4, overflowX: "auto" }}>
         <table className="hist-table" aria-label="Castaway placement results">
@@ -838,27 +838,27 @@ function Scoring({ castaways }) {
               const team = TEAMS.find(t => t.id === c.draftedBy);
               return <tr key={c.id}>
                 <td style={{ color: "#f0ebe0", fontFamily: "'Playfair Display',serif", fontWeight: 900 }}>
-                  {c.eliminationOrder == null ? "Final 3 secured" : ordinal(total - c.eliminationOrder + 1)}
+                  {c.eliminationOrder === 21 ? "1st · Winner" : c.eliminationOrder === 20 ? "Tied 2nd" : ordinal(total - c.eliminationOrder + 1)}
                 </td>
                 <td style={{ color: "#f0ebe0" }}>{c.name}</td>
                 <td style={{ color: team?.color || "#777" }}>{team?.name || "—"}</td>
-                <td style={{ color: "#5aaa72", textAlign: "right", fontFamily: "'Playfair Display',serif", fontWeight: 900 }}>{c.eliminationOrder == null ? "" : calcPoints(c)}</td>
+                <td style={{ color: "#5aaa72", textAlign: "right", fontFamily: "'Playfair Display',serif", fontWeight: 900 }}>{calcPoints(c)}</td>
               </tr>;
             })}
           </tbody>
         </table>
       </div>
       
-      <div className="section-title">Current Team Scores — Provisional</div>
+      <div className="section-title">Final Team Scores</div>
       <div className="hist-grid">
         {scores.map(team => {
           const rank = scores.findIndex(t => t.score === team.score) + 1;
           const tied = scores.filter(t => t.score === team.score).length > 1;
-          return <div className="hist-card" key={team.id}>
-            <div className="hint">{tied ? "Tied " : ""}{ordinal(rank)} place</div>
+          return <div className={`hist-card ${rank === 1 ? "champ" : ""}`} key={team.id}>
+            <div className="hint">{rank === 1 ? "🏆 Champion" : `${tied ? "Tied " : ""}${ordinal(rank)} place`}</div>
             <div className="hist-score" style={{ color: team.color, marginTop: "0.4rem" }}>{team.score}<span style={{ fontSize: "0.7rem", color: "#888", marginLeft: "0.35rem" }}>pts</span></div>
             <div style={{ color: team.color, marginTop: "0.3rem" }}>{team.name}</div>
-            <div className="hint">{team.members} · {team.roster.filter(c => !c.eliminationOrder).length} of 5 remaining</div>
+            <div className="hint">{team.members} · Final score</div>
           </div>;
         })}
       </div>
@@ -885,23 +885,22 @@ function Scoring({ castaways }) {
         </table>
       </div>
       
-      <p className="hint" style={{ marginTop: "1rem" }}>Team scores include provisional minimum points for active castaways. Individual placement points are shown only after elimination.</p>
+      <p className="hint" style={{ marginTop: "1rem" }}>Both tied second-place finalists receive the same 20 points under placement-based scoring. No third-place finisher is assigned. All team scores are final.</p>
     </div>
   );
 }
 
 // ─── Overview page ────────────────────────────────────────────────────────────
 function Overview({ castaways }) {
-  const remaining = castaways.filter(c => !c.eliminationOrder).length;
   return (
     <div>
       <div className="page-title">Season 51</div>
-      <div className="page-subtitle">Finale in progress · December 16, 2026</div>
+      <div className="page-subtitle">Season complete · December 16, 2026</div>
       <div className="hist-grid">
         {[
-          { label: "Remaining", value: remaining },
-          { label: "Eliminated", value: castaways.length - remaining },
-          { label: "Final immunity", value: "Eric Macksoud" },
+          { label: "Sole Survivor", value: castaways.find(c => c.eliminationOrder === 21)?.name },
+          { label: "Final jury vote", value: "9–0–0" },
+          { label: "Fantasy Champion", value: S51_RESULTS.teamScores[0].name },
         ].map(item => (
           <div className="panel" key={item.label}>
             <div className="section-title">{item.label}</div>
@@ -919,22 +918,21 @@ function Overview({ castaways }) {
         }).sort((a, b) => b.points - a.points).map(team => {
           const { roster, points } = team;
           return (
-            <div className="panel" key={team.id}>
-              <div style={{ color: team.color, marginBottom: "0.4rem" }}>{team.name}</div>
+            <div className={`panel ${team.name === S51_RESULTS.teamScores[0].name ? "champ" : ""}`} key={team.id}>
+              <div style={{ color: team.color, marginBottom: "0.4rem" }}>{team.name}{team.name === S51_RESULTS.teamScores[0].name ? " · 🏆 Champion" : ""}</div>
               <div className="hint">{team.members}</div>
-              <div className="hint" style={{ marginTop: "0.25rem" }}>Final range: {FINAL_SCORE_RANGES[team.id].min}–{FINAL_SCORE_RANGES[team.id].max} pts</div>
               {roster.length ? <>
                 <div className="hist-score" style={{ margin: "0.5rem 0" }}>{points} pts</div>
-                <div className="hint">{roster.filter(c => !c.eliminationOrder).length} of {roster.length} remaining</div>
+                <div className="hint">Final score · {roster.filter(c => c.eliminationOrder >= 20).length} finalists</div>
                 <div className="lb-tags" style={{ marginTop: "0.5rem" }}>
-                  {roster.map(c => <span key={c.id} className={`c-tag ${c.eliminationOrder ? "eliminated" : "alive"}`}>{c.name}</span>)}
+                  {roster.map(c => <span key={c.id} className={`c-tag ${c.eliminationOrder >= 20 ? "alive" : "eliminated"}`}>{c.name}</span>)}
                 </div>
               </> : <div className="hint" style={{ marginTop: "0.5rem" }}>No players drafted.</div>}
             </div>
           );
         })}
       </div>
-      <p className="hint">Scoring: placement-based, matching the History page. First two eliminated earn 0, third earns 1, fourth earns 2; the final three placements receive 2-point increases. Active players have provisional points.</p>
+      <p className="hint">Scoring: placement-based, matching the History page. First two eliminated earn 0, third earns 1, fourth earns 2; the final three placements receive 2-point increases. Tied second-place finalists each earn 20 points. All scores are final.</p>
     </div>
   );
 }
@@ -947,7 +945,7 @@ function Castaways({ castaways }) {
   return (
     <div>
       <div className="page-title">Season 51 Cast</div>
-      <div className="page-subtitle">Finale in progress · 3 remaining · 18 eliminated</div>
+      <div className="page-subtitle">Season complete · 21 confirmed final placements</div>
 
       <div className="section-title">Castaways — {listed.length}</div>
       <div className="castaways-grid">
@@ -968,7 +966,7 @@ function Castaways({ castaways }) {
 }
 
 function CastawayCard({ c }) {
-  const cls = c.unknown ? "unknown-player" : c.eliminationOrder ? "eliminated" : "alive";
+  const cls = c.unknown ? "unknown-player" : c.eliminationOrder >= 20 ? "alive" : "eliminated";
   return (
     <div className={`castaway-card ${cls}`}>
       <div className="c-photo-wrap">
@@ -995,9 +993,9 @@ function CastawayCard({ c }) {
         <div className="hint" style={{ margin: "0.4rem 0" }}>{TEAMS.find(t => t.id === c.draftedBy)?.name || "Not drafted"}</div>
         <div className="c-row">
           <span style={{ fontSize: "0.65rem", color: c.tribe === "Toka" ? "#e8c45b" : c.tribe === "Savu" ? "#c49be8" : c.tribe === "Dina" ? "#dc7979" : "#aaa" }}>{c.tribe}</span>
-          <span className={`c-tag ${c.eliminationOrder ? "eliminated" : "alive"}`}>{c.eliminationOrder ? `Out · Week ${c.eliminatedWeek}` : "Final 3 secured"}</span>
+          <span className={`c-tag ${c.eliminationOrder >= 20 ? "alive" : "eliminated"}`}>{c.eliminationOrder === 21 ? "Sole Survivor" : c.eliminationOrder === 20 ? "Tied runner-up" : `Out · Week ${c.eliminatedWeek}`}</span>
         </div>
-        {c.eliminationOrder && <div className="hint" style={{ marginTop: "0.4rem" }}>{ordinal(22 - c.eliminationOrder)} place · {calcPoints(c)} fantasy points</div>}
+        {c.eliminationOrder && <div className="hint" style={{ marginTop: "0.4rem" }}>{c.eliminationOrder === 20 ? "Tied 2nd" : ordinal(22 - c.eliminationOrder)} place · {calcPoints(c)} fantasy points</div>}
       </div>
     </div>
   );
@@ -1008,15 +1006,15 @@ function FinaleUpdate({ compact = false }) {
   return (
     <div style={{ marginBottom: "1.5rem" }}>
       {!compact && <><div className="page-title">Season 51 Finale</div><div className="page-subtitle">Heavy Is the Head That Wears the Crown · December 16, 2026</div></>}
-      <div className="section-title">Finale Update · In Progress</div>
+      <div className="section-title">Finale Results · Complete</div>
       <div className="panel">
         <ul className="hint" style={{ paddingLeft: "1.2rem", marginTop: "0.8rem", lineHeight: 1.9 }}>
           <li>Sharonda Cox won the final-five immunity challenge.</li>
-          <li>Michael Pinsky (Ojalu / Team Lestan) was voted out in fifth place, earning 15 fantasy points.</li>
-          <li>Eric Macksoud (Jinga) won final-four immunity, guaranteeing a seat at Final Tribal Council.</li>
+          <li>Michael Pinsky (Ojalu / Team Lestan) was voted out 4–1 in fifth place, earning 15 fantasy points.</li>
+          <li>Eric Macksoud (Jinga) won final-four immunity and took Sharonda directly to Final Tribal Council.</li>
           <li>Jelly and Devin competed in fire-making. Neither could start a fire in the first round, resulting in a draw. They reset and competed again.</li>
           <li>Devin Way (Weloki) won the fire-making rematch. Angelica &quot;Jelly&quot; Loblack (Jinga) finished fourth, earning 16 fantasy points.</li>
-          <li>Eric, Devin and Sharonda advance to Final Tribal Council. The jury vote is pending.</li>
+          <li>Sharonda Cox won Survivor 51 in a unanimous 9–0–0 jury vote. Eric Macksoud and Devin Way tied for second place.</li>
         </ul>
       </div>
     </div>
@@ -1289,7 +1287,7 @@ function History({ historySeason, setHistorySeason }) {
       <div className="page-subtitle">Past season results</div>
       <div className="season-bar">
         <span className="season-label">Season</span>
-        {[50,49,48,47,46,45,44,43].map(id => (
+        {[51,50,49,48,47,46,45,44,43].map(id => (
           <button key={id} className={`season-btn ${historySeason === id ? "active" : ""}`} onClick={() => setHistorySeason(id)}>{id}</button>
         ))}
       </div>
@@ -1321,8 +1319,8 @@ function History({ historySeason, setHistorySeason }) {
                   const total = SEASONS.find(s => s.id === historySeason)?.totalCastaways || 18;
                   const finishPos = total - p.place + 1;
                   return (
-                    <tr key={p.place}>
-                      <td style={{ color:"#f0ebe0", fontFamily:"'Playfair Display',serif", fontWeight:900 }}>{ordinal(finishPos)}</td>
+                    <tr key={`${p.place}-${p.player}`}>
+                      <td style={{ color:"#f0ebe0", fontFamily:"'Playfair Display',serif", fontWeight:900 }}>{historySeason === 51 && finishPos === 2 ? "Tied 2nd" : ordinal(finishPos)}</td>
                       <td style={{ color:"#f0ebe0" }}>{p.player}</td>
                       <td style={{ color: p.team==="NA" ? "#555" : p.teamColor }}>{p.team==="NA" ? "—" : p.team}</td>
                       <td style={{ color:"#5aaa72", textAlign:"right", fontFamily:"'Playfair Display',serif", fontWeight:900 }}>{p.points}</td>
