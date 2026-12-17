@@ -820,7 +820,11 @@ function Scoring({ castaways }) {
     return { ...team, roster, score: roster.reduce((sum, c) => sum + calcPoints(c), 0) };
   }).sort((a, b) => b.score - a.score);
   const placements = [...castaways].sort((a, b) => {
-    if (a.eliminationOrder == null && b.eliminationOrder == null) return a.name.localeCompare(b.name);
+    if (a.eliminationOrder == null && b.eliminationOrder == null) {
+      if (a.name === "Eric Macksoud") return -1;
+      if (b.name === "Eric Macksoud") return 1;
+      return a.name.localeCompare(b.name);
+    }
     if (a.eliminationOrder == null) return -1;
     if (b.eliminationOrder == null) return 1;
     return b.eliminationOrder - a.eliminationOrder;
@@ -829,7 +833,27 @@ function Scoring({ castaways }) {
     <div>
       <div className="page-title">Scoring</div>
       <div className="page-subtitle">Season 51 · Finale in progress · 4 remaining · Placement-based scoring</div>
-      <div className="section-title">Team Scores</div>
+      <div className="section-title">Castaway Placement Results — Season 51</div>
+      <div style={{ border: "1px solid rgba(255,255,255,0.07)", borderRadius: 4, overflowX: "auto" }}>
+        <table className="hist-table" aria-label="Castaway placement results">
+          <thead><tr><th>Finish / Status</th><th>Castaway</th><th>Team</th><th style={{ textAlign: "right" }}>Final Points</th></tr></thead>
+          <tbody>
+            {placements.map(c => {
+              const team = TEAMS.find(t => t.id === c.draftedBy);
+              return <tr key={c.id}>
+                <td style={{ color: "#f0ebe0", fontFamily: "'Playfair Display',serif", fontWeight: 900 }}>
+                  {c.eliminationOrder == null ? (c.name === "Eric Macksoud" ? "Final 3 secured" : "Still in") : ordinal(total - c.eliminationOrder + 1)}
+                </td>
+                <td style={{ color: "#f0ebe0" }}>{c.name}</td>
+                <td style={{ color: team?.color || "#777" }}>{team?.name || "—"}</td>
+                <td style={{ color: "#5aaa72", textAlign: "right", fontFamily: "'Playfair Display',serif", fontWeight: 900 }}>{c.eliminationOrder == null ? "" : calcPoints(c)}</td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+      </div>
+      
+      <div className="section-title">Current Team Scores — Provisional</div>
       <div className="hist-grid">
         {scores.map(team => {
           const rank = scores.findIndex(t => t.score === team.score) + 1;
@@ -842,10 +866,11 @@ function Scoring({ castaways }) {
           </div>;
         })}
       </div>
-      <div className="section-title">Complete Placement Scoring Guide — Season 51</div>
+      
+      <div className="section-title">Scoring Values — Season 51</div>
       <p className="hint" style={{ marginBottom: "0.8rem" }}>All 21 finishing positions and their point values are shown below. This is the same placement-based rule used for the current standings; final-three placements increase by two points each.</p>
       <div style={{ border: "1px solid rgba(255,255,255,0.07)", borderRadius: 4, overflowX: "auto", marginBottom: "2rem" }}>
-        <table className="hist-table">
+        <table className="hist-table" aria-label="Scoring values by finishing position">
           <thead><tr><th>Final Placement</th><th>Elimination Order</th><th style={{ textAlign: "right" }}>Points</th></tr></thead>
           <tbody>
             {Array.from({ length: total }, (_, index) => {
@@ -863,26 +888,8 @@ function Scoring({ castaways }) {
           </tbody>
         </table>
       </div>
-      <div className="section-title">Placement Results — Season 51</div>
-      <div style={{ border: "1px solid rgba(255,255,255,0.07)", borderRadius: 4, overflowX: "auto" }}>
-        <table className="hist-table">
-          <thead><tr><th>Finish</th><th>Castaway</th><th>Team</th><th style={{ textAlign: "right" }}>Pts</th></tr></thead>
-          <tbody>
-            {placements.map(c => {
-              const team = TEAMS.find(t => t.id === c.draftedBy);
-              return <tr key={c.id}>
-                <td style={{ color: "#f0ebe0", fontFamily: "'Playfair Display',serif", fontWeight: 900 }}>
-                  {c.eliminationOrder == null ? "Still in" : ordinal(total - c.eliminationOrder + 1)}
-                </td>
-                <td style={{ color: "#f0ebe0" }}>{c.name}</td>
-                <td style={{ color: team?.color || "#777" }}>{team?.name || "—"}</td>
-                <td style={{ color: "#5aaa72", textAlign: "right", fontFamily: "'Playfair Display',serif", fontWeight: 900 }}>{calcPoints(c)}{c.eliminationOrder == null ? "*" : ""}</td>
-              </tr>;
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p className="hint" style={{ marginTop: "1rem" }}>Scoring follows the History page: first and second eliminated = 0 points, third = 1, fourth = 2; each subsequent finish adds 1 point, with a 2-point increase for each of the final three placements. * Active castaways have provisional points based on their current minimum placement. Eliminated players' points are final.</p>
+      
+      <p className="hint" style={{ marginTop: "1rem" }}>Team scores include provisional minimum points for active castaways. Individual placement points are shown only after elimination.</p>
     </div>
   );
 }
