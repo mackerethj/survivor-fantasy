@@ -1,16 +1,16 @@
 // src/App.jsx  —  Fantasy Survivor · Season 51 Edition
 import { useEffect, useState } from "react";
 
-const SPLASH_VERSION = "s51_week12_results_v1";
+const SPLASH_VERSION = "s51_jinga_dynasty_clinched_v1";
 
 // ─── Scoring ──────────────────────────────────────────────────────────────────
 // Same placement values as the History page (Season 50): first two out score
 // zero; thereafter each successive placement adds one point until the final
 // three, which increase by two points each. Active players are provisional.
 // When players exit together, torch-snuffing order determines placement.
-const CURRENT_WEEK = 12;
-const ELIMINATIONS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 4, "Jenna Doore": 5, "Alexis Levine": 6, "Linnea Capobianco": 7, "Ori Jean-Charles": 8, "Brady Booker": 9, "Kristin Flickinger": 10, "Danny 'Kilby' Kilby": 11, "Lewis Kelly": 12, "Maggie Nestor": 13, "Carter Krull": 14, "Cristian Chavez": 15, "Thien An Nguyen": 16 };
-const ELIMINATION_WEEKS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 3, "Jenna Doore": 4, "Alexis Levine": 5, "Linnea Capobianco": 5, "Ori Jean-Charles": 6, "Brady Booker": 7, "Kristin Flickinger": 8, "Danny 'Kilby' Kilby": 8, "Lewis Kelly": 9, "Maggie Nestor": 10, "Carter Krull": 10, "Cristian Chavez": 11, "Thien An Nguyen": 12 };
+const CURRENT_WEEK = 13;
+const ELIMINATIONS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 4, "Jenna Doore": 5, "Alexis Levine": 6, "Linnea Capobianco": 7, "Ori Jean-Charles": 8, "Brady Booker": 9, "Kristin Flickinger": 10, "Danny 'Kilby' Kilby": 11, "Lewis Kelly": 12, "Maggie Nestor": 13, "Carter Krull": 14, "Cristian Chavez": 15, "Thien An Nguyen": 16, "Michael Pinsky": 17 };
+const ELIMINATION_WEEKS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 3, "Jenna Doore": 4, "Alexis Levine": 5, "Linnea Capobianco": 5, "Ori Jean-Charles": 6, "Brady Booker": 7, "Kristin Flickinger": 8, "Danny 'Kilby' Kilby": 8, "Lewis Kelly": 9, "Maggie Nestor": 10, "Carter Krull": 10, "Cristian Chavez": 11, "Thien An Nguyen": 12, "Michael Pinsky": 13 };
 const COMPLETED_ELIMINATIONS = Object.keys(ELIMINATIONS).length;
 function placementPoints(eliminationOrder, totalCastaways) {
   if (eliminationOrder <= 2) return 0;
@@ -23,7 +23,9 @@ function placementPoints(eliminationOrder, totalCastaways) {
 }
 function calcPoints(c) {
   const total = SEASONS.find(season => season.current).totalCastaways;
-  return placementPoints(c.eliminationOrder ?? COMPLETED_ELIMINATIONS + 1, total);
+  // Final immunity guarantees Eric a final-three placement.
+  const provisionalOrder = Math.max(COMPLETED_ELIMINATIONS + 1, c.name === "Eric Macksoud" ? total - 2 : 0);
+  return placementPoints(c.eliminationOrder ?? provisionalOrder, total);
 }
 
 // ─── Teams ────────────────────────────────────────────────────────────────────
@@ -50,15 +52,15 @@ function loadDraft() {
 }
 
 // ─── Season config ────────────────────────────────────────────────────────────
-// Exact final-score ranges after Week 12, based on the remaining placement possibilities.
-// These bounds account for mutually exclusive finishing positions across all five survivors.
+// Final-score ranges after Mike finished fifth and Eric secured final immunity.
+// Four contestants remain: Eric is guaranteed a seat at Final Tribal Council.
 const FINAL_SCORE_RANGES = {
-  1: { min: 29, max: 36 }, // Miloa / Miller
-  2: { min: 57, max: 68 }, // Jinga / Mackereth
-  3: { min: 53, max: 60 }, // Ojalu / Lestan
-  4: { min: 42, max: 49 }, // Weloki / Wells
+  1: { min: 30, max: 36 }, // Miloa / Miller
+  2: { min: 60, max: 68 }, // Jinga / Mackereth
+  3: { min: 53, max: 53 }, // Ojalu / Lestan
+  4: { min: 43, max: 49 }, // Weloki / Wells
 };
-const CHAMPIONSHIP_ELIMINATED = new Set([1, 4]);
+const CHAMPIONSHIP_ELIMINATED = new Set([1, 3, 4]);
 
 const SEASONS = [
   { id: 51, label: "Season 51", totalCastaways: 21, current: true },
@@ -72,7 +74,7 @@ const SEASONS = [
   { id: 43, label: "Season 43", totalCastaways: 18 },
 ];
 
-// Season 51 cast. Results through Week 12 are applied below. Draft assignments use the confirmed published picks.
+// Season 51 cast. Confirmed finale results are applied below. Draft assignments use the confirmed published picks.
 const S51_CASTAWAYS = [
   {
     name: "Aaliyah Puglia",
@@ -533,7 +535,7 @@ function saveState(s) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
 }
 
-// Verified aired results through Week 12, December 9, 2026.
+// Confirmed finale update, December 16, 2026.
 const TOKA_NAMES = new Set([
   "Aaliyah Puglia", "Thien An Nguyen", "Angelica 'Jelly' Loblack",
   "Brady Booker", "Danny 'Kilby' Kilby", "Devin Way", "Jenna Doore",
@@ -560,7 +562,7 @@ function hydrateCastaways(savedCastaways = []) {
     draftedBy: savedByName.get(base.name)?.draftedBy ?? base.draftedBy ?? null,
     eliminationOrder: ELIMINATIONS[base.name] ?? null,
     eliminatedWeek: ELIMINATION_WEEKS[base.name] ?? null,
-    tribe: (!ELIMINATIONS[base.name] || ["Brady Booker", "Kristin Flickinger", "Danny 'Kilby' Kilby", "Lewis Kelly", "Maggie Nestor", "Carter Krull", "Cristian Chavez", "Thien An Nguyen"].includes(base.name)) ? "Tovuto" : Object.entries(currentTribes).find(([, names]) => names.includes(base.name))?.[0] || (TOKA_NAMES.has(base.name) ? "Toka" : "Savu"),
+    tribe: (!ELIMINATIONS[base.name] || ["Brady Booker", "Kristin Flickinger", "Danny 'Kilby' Kilby", "Lewis Kelly", "Maggie Nestor", "Carter Krull", "Cristian Chavez", "Thien An Nguyen", "Michael Pinsky"].includes(base.name)) ? "Tovuto" : Object.entries(currentTribes).find(([, names]) => names.includes(base.name))?.[0] || (TOKA_NAMES.has(base.name) ? "Toka" : "Savu"),
     id: i + 1,
   }));
 }
@@ -685,47 +687,38 @@ const CSS = `
 // ─── Splash ───────────────────────────────────────────────────────────────────
 function Splash({ onDismiss }) {
   return (
-    <div
-      role="button" tabIndex={0}
-      onClick={onDismiss}
-      onKeyDown={e => { if (e.key === "Enter" || e.key === " ") onDismiss(); }}
-      style={{
-        minHeight: "100vh",
-        background: "radial-gradient(circle at center, #0a1a10 0%, #050a07 60%, #030605 100%)",
-        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-        gap: "clamp(1rem, 3vh, 2rem)", padding: "clamp(1rem, 3vw, 2rem)", textAlign: "center",
-        cursor: "pointer",
-      }}
-    >
-      <div style={{ fontSize: "clamp(0.6rem, 1.2vw, 0.78rem)", letterSpacing: "0.2em", textTransform: "uppercase", color: "#5aaa72", opacity: 0.8 }}>
-        Fantasy Survivor League
+    <main aria-label="Jinga championship celebration" style={{
+      minHeight: "100svh", boxSizing: "border-box",
+      background: "radial-gradient(ellipse at 50% 32%, #12365e 0%, #081b35 37%, #040b17 75%)",
+      color: "#f4e7be", display: "flex", flexDirection: "column",
+      alignItems: "center", justifyContent: "center",
+      padding: "clamp(1.25rem, 3vw, 2.75rem)", gap: "clamp(0.6rem, 1.8vh, 1.25rem)",
+      textAlign: "center",
+    }}>
+      <div style={{ letterSpacing: "0.22em", textTransform: "uppercase", fontSize: "clamp(0.65rem, 1.4vw, 0.85rem)", fontWeight: 700, color: "#79d6ff" }}>
+        Fantasy Survivor League · Season 51
       </div>
-      <div style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(2.5rem, 8vw, 6rem)", fontWeight: 900, color: "#f0ebe0", lineHeight: 1, letterSpacing: "-0.01em" }}>
-        Season 51
+      <img src="/jinga-dynasty.webp" alt="Jinga — The Dynasty crest with blue-eyed tiki mask and six gold championship stars for Seasons 43, 44, 48, 49, 50 and 51. Season 51 is featured at bottom center."
+        width="850" height="850" fetchPriority="high"
+        style={{ display: "block", width: "min(82vw, 48vh, 450px)", maxWidth: "100%", height: "auto", filter: "drop-shadow(0 0 22px rgba(0,153,255,.24))" }} />
+      <div style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.9rem, 5.4vw, 3.75rem)", fontWeight: 900, lineHeight: 1.08, color: "#f8d679" }}>
+        CHAMPIONS AGAIN
       </div>
-      <div style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1rem, 3vw, 1.75rem)", fontWeight: 700, color: "#5aaa72", letterSpacing: "0.05em" }}>
-        The Open Era
+      <div style={{ fontSize: "clamp(.85rem, 1.7vw, 1.05rem)", color: "#dce9f4", lineHeight: 1.5 }}>
+        Team Mackereth has clinched the Season 51 fantasy pool championship.
       </div>
-      <div style={{ maxWidth: 520, fontSize: "clamp(0.7rem, 1.4vw, 0.85rem)", color: "#bbb", lineHeight: 1.7, padding: "0 1rem" }}>
-        Week 12 complete · 21 castaways · 5 remaining. View the results, cast, and league history.
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", width: "min(100%, 530px)", borderTop: "1px solid #365679", borderBottom: "1px solid #365679", padding: ".8rem 0", gap: ".5rem" }}>
+        {[["6","Titles"],["4","In a row"],["66.7%","Title win rate"]].map(([value,label]) => <div key={label}>
+          <div style={{ color: "#f3cd6a", fontSize: "clamp(1.5rem, 3vw, 2.25rem)", fontWeight: 900, fontFamily: "'Playfair Display', serif" }}>{value}</div>
+          <div style={{ color: "#a9c9e2", marginTop: ".15rem", fontSize: "clamp(.62rem, 1.4vw, .75rem)", letterSpacing: ".08em", textTransform: "uppercase" }}>{label}</div>
+        </div>)}
       </div>
-
-      <button
-        onClick={e => { e.stopPropagation(); onDismiss(); }}
-        style={{
-          marginTop: "0.5rem",
-          background: "rgba(15,40,20,0.85)", border: "1px solid rgba(90,170,114,0.6)",
-          color: "#a8e6b8", fontFamily: "'DM Mono', monospace",
-          fontSize: "clamp(0.65rem, 1.1vw, 0.8rem)", letterSpacing: "0.12em",
-          textTransform: "uppercase", padding: "0.85rem 2.5rem", borderRadius: "3px",
-          cursor: "pointer", backdropFilter: "blur(4px)",
-        }}
-        onMouseEnter={e => e.currentTarget.style.background = "rgba(20,60,30,0.9)"}
-        onMouseLeave={e => e.currentTarget.style.background = "rgba(15,40,20,0.85)"}
-      >
-        Enter League Hub →
-      </button>
-    </div>
+      <button onClick={onDismiss} style={{
+        marginTop: ".45rem", background: "#0875b5", border: "1px solid #5acaff", color: "#fff", fontWeight: 700,
+        fontSize: ".85rem", letterSpacing: ".08em", textTransform: "uppercase", padding: ".95rem 2.2rem",
+        borderRadius: "6px", cursor: "pointer", boxShadow: "0 0 24px #0a9eff30",
+      }}>Enter League Hub</button>
+    </main>
   );
 }
 
@@ -770,7 +763,7 @@ export default function App() {
         <header className="header">
           <div className="logo">
             SURVIVOR<span>FANTASY</span>
-            <sub>{page === "history" ? `History · S${historySeason}` : "S51 · Week 12"}</sub>
+            <sub>{page === "history" ? `History · S${historySeason}` : "S51 · Finale"}</sub>
           </div>
           <nav className="nav">
             {[
@@ -791,7 +784,7 @@ export default function App() {
         <div className="container">
           {storageError && <p className="hint">Browser saving is unavailable. The confirmed draft remains available from the published site.</p>}
           {page === "overview"  && <Overview castaways={castaways} />}
-          {page === "results"   && <><WeekTwelve /><WeekEleven /><WeekTen /><WeekNine /><WeekEight /><WeekSeven /><WeekSix /><WeekFive /><WeekFour /><WeekThree /><WeekTwo /><WeekOne /></>}
+          {page === "results"   && <><FinaleUpdate /><WeekTwelve /><WeekEleven /><WeekTen /><WeekNine /><WeekEight /><WeekSeven /><WeekSix /><WeekFive /><WeekFour /><WeekThree /><WeekTwo /><WeekOne /></>}
           {page === "castaways" && <Castaways castaways={castaways} />}
           {page === "draft" && <Draft castaways={castaways} picks={draftPicks} />}
           {page === "scoring" && <Scoring castaways={castaways} />}
@@ -810,7 +803,7 @@ function Draft({ castaways, picks }) {
       <div className="page-subtitle">Draft complete · 5 rounds · 5 players per team</div>
       <div className="panel" style={{ marginBottom: "1.5rem" }}>
         <div className="section-title">All 20 picks confirmed</div>
-        <p className="hint">All four teams have five players. Aaliyah was eliminated in Week 1 and was not drafted. Ana (Jinga) was eliminated in Week 2. Rob and Patt (both Miloa) exited in Week 3. Jenna (Weloki) exited in Week 4; Alexis (Miloa) and Linnea (Ojalu) exited in Week 5. Ori (Weloki) exited in Week 6. Brady (Miloa) exited in Week 7 and later withdrew from the jury. Kristin (Weloki) and Kilby (Ojalu) exited together in Week 8. Lewis (Weloki) exited in Week 9 after losing the Million-Dollar Coin Flip. Maggie (Ojalu) and Carter (Jinga) were voted out in Week 10. Cristian (Ojalu) was voted out in Week 11. Thien An (Jinga) was voted out in Week 12.</p>
+        <p className="hint">All four teams have five players. Aaliyah was eliminated in Week 1 and was not drafted. Ana (Jinga) was eliminated in Week 2. Rob and Patt (both Miloa) exited in Week 3. Jenna (Weloki) exited in Week 4; Alexis (Miloa) and Linnea (Ojalu) exited in Week 5. Ori (Weloki) exited in Week 6. Brady (Miloa) exited in Week 7 and later withdrew from the jury. Kristin (Weloki) and Kilby (Ojalu) exited together in Week 8. Lewis (Weloki) exited in Week 9 after losing the Million-Dollar Coin Flip. Maggie (Ojalu) and Carter (Jinga) were voted out in Week 10. Cristian (Ojalu) was voted out in Week 11. Thien An (Jinga) was voted out in Week 12. Mike (Ojalu) finished fifth during the finale.</p>
       </div>
       <div className="section-title">Draft Board</div>
       <div style={{ overflowX: "auto", marginBottom: "1.5rem" }}>
@@ -853,7 +846,7 @@ function Scoring({ castaways }) {
   return (
     <div>
       <div className="page-title">Scoring</div>
-      <div className="page-subtitle">Season 51 · After Week 12 · 5 remaining · Placement-based scoring</div>
+      <div className="page-subtitle">Season 51 · Finale in progress · 4 remaining · Placement-based scoring</div>
       <div className="section-title">Team Scores</div>
       <div className="hist-grid">
         {scores.map(team => {
@@ -918,12 +911,12 @@ function Overview({ castaways }) {
   return (
     <div>
       <div className="page-title">Season 51</div>
-      <div className="page-subtitle">Week 12 complete · December 9, 2026</div>
+      <div className="page-subtitle">Finale in progress · December 16, 2026</div>
       <div className="hist-grid">
         {[
           { label: "Remaining", value: remaining },
           { label: "Eliminated", value: castaways.length - remaining },
-          { label: "Week 12 immunity", value: "Michael Pinsky" },
+          { label: "Final immunity", value: "Eric Macksoud" },
         ].map(item => (
           <div className="panel" key={item.label}>
             <div className="section-title">{item.label}</div>
@@ -931,7 +924,7 @@ function Overview({ castaways }) {
           </div>
         ))}
       </div>
-      <WeekTwelve compact />
+      <FinaleUpdate compact />
       <div className="section-title">Fantasy Teams</div>
       <div className="hist-grid">
         {TEAMS.map(team => {
@@ -945,6 +938,7 @@ function Overview({ castaways }) {
               <div style={{ color: team.color, marginBottom: "0.4rem" }}>{team.name}</div>
               <div className="hint">{team.members}</div>
               <div className="hint" style={{ marginTop: "0.25rem" }}>Final range: {FINAL_SCORE_RANGES[team.id].min}–{FINAL_SCORE_RANGES[team.id].max} pts</div>
+              {team.id === 2 && <div style={{ color: "#6ad5ff", fontSize: "0.78rem", marginTop: "0.35rem", fontWeight: 800 }}>SEASON 51 CHAMPION · TITLE CLINCHED</div>}
               {CHAMPIONSHIP_ELIMINATED.has(team.id) && <div style={{ color: "#e2a36d", fontSize: "0.64rem", marginTop: "0.35rem", fontWeight: 600 }}>MATHEMATICALLY ELIMINATED</div>}
               {roster.length ? <>
                 <div className="hist-score" style={{ margin: "0.5rem 0" }}>{points} pts</div>
@@ -970,7 +964,7 @@ function Castaways({ castaways }) {
   return (
     <div>
       <div className="page-title">Season 51 Cast</div>
-      <div className="page-subtitle">After Week 12 · 5 remaining · 16 eliminated</div>
+      <div className="page-subtitle">Finale in progress · 4 remaining · 17 eliminated</div>
 
       <div className="section-title">Castaways — {listed.length}</div>
       <div className="castaways-grid">
@@ -1018,7 +1012,7 @@ function CastawayCard({ c }) {
         <div className="hint" style={{ margin: "0.4rem 0" }}>{TEAMS.find(t => t.id === c.draftedBy)?.name || "Not drafted"}</div>
         <div className="c-row">
           <span style={{ fontSize: "0.65rem", color: c.tribe === "Toka" ? "#e8c45b" : c.tribe === "Savu" ? "#c49be8" : c.tribe === "Dina" ? "#dc7979" : "#aaa" }}>{c.tribe}</span>
-          <span className={`c-tag ${c.eliminationOrder ? "eliminated" : "alive"}`}>{c.eliminationOrder ? `Out · Week ${c.eliminatedWeek}` : "In the game"}</span>
+          <span className={`c-tag ${c.eliminationOrder ? "eliminated" : "alive"}`}>{c.eliminationOrder ? `Out · Week ${c.eliminatedWeek}` : c.name === "Eric Macksoud" ? "Final 3 secured" : "In the game"}</span>
         </div>
         {c.eliminationOrder && <div className="hint" style={{ marginTop: "0.4rem" }}>{ordinal(22 - c.eliminationOrder)} place · {calcPoints(c)} fantasy points</div>}
       </div>
@@ -1027,6 +1021,25 @@ function CastawayCard({ c }) {
 }
 
 // ─── Weekly results ───────────────────────────────────────────────────────────
+function FinaleUpdate({ compact = false }) {
+  return (
+    <div style={{ marginBottom: "1.5rem" }}>
+      {!compact && <><div className="page-title">Season 51 Finale</div><div className="page-subtitle">Heavy Is the Head That Wears the Crown · December 16, 2026</div></>}
+      <div className="section-title">Finale Update · In Progress</div>
+      <div className="panel" style={{ borderColor: "#3289c7", background: "rgba(12,35,61,0.38)" }}>
+        <div style={{ fontSize: "1.1rem", marginBottom: "0.6rem", color: "#80d9ff", fontWeight: 800 }}>Jinga (Team Mackereth) has clinched its sixth fantasy championship!</div>
+        <ul className="hint" style={{ paddingLeft: "1.2rem", marginTop: "0.8rem", lineHeight: 1.9 }}>
+          <li>Sharonda Cox won the final-five immunity challenge.</li>
+          <li>Michael Pinsky (Ojalu / Team Lestan) was voted out in fifth place, earning 15 fantasy points.</li>
+          <li>Eric Macksoud (Jinga) won final-four immunity, guaranteeing a seat at Final Tribal Council. He will decide who competes in fire-making.</li>
+          <li>Jelly, Eric, Devin and Sharonda remain. Fire-making and the jury vote are pending.</li>
+          <li>Jinga will finish with 60–68 fantasy points; Ojalu's final total is 53. Jinga wins in every remaining scenario.</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function WeekTwelve({ compact = false }) {
   return (
     <div style={{ marginBottom: "1.5rem" }}>
