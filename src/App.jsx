@@ -1,7 +1,7 @@
 // src/App.jsx  —  Fantasy Survivor · Season 51 Edition
 import { useEffect, useState } from "react";
 
-const SPLASH_VERSION = "s51_dynasty_seal_only_v2";
+const SPLASH_VERSION = "s51_dynasty_seal_continue_v3";
 
 // ─── Scoring ──────────────────────────────────────────────────────────────────
 // Same placement values as the History page (Season 50): first two out score
@@ -60,7 +60,6 @@ const FINAL_SCORE_RANGES = {
   3: { min: 53, max: 53 }, // Ojalu / Lestan
   4: { min: 43, max: 49 }, // Weloki / Wells
 };
-const CHAMPIONSHIP_ELIMINATED = new Set([1, 3, 4]);
 
 const SEASONS = [
   { id: 51, label: "Season 51", totalCastaways: 21, current: true },
@@ -688,17 +687,19 @@ const CSS = `
 function Splash({ onDismiss }) {
   return (
     <main aria-label="Jinga Dynasty splash" style={{
-      minHeight: "100svh", boxSizing: "border-box", display: "grid",
-      placeItems: "center", padding: "1.25rem",
+      minHeight: "100svh", boxSizing: "border-box", display: "flex",
+      flexDirection: "column", alignItems: "center", justifyContent: "center",
+      gap: "1.4rem", padding: "1.25rem",
       background: "radial-gradient(circle at center, #102747 0%, #071426 56%, #040a14 100%)",
     }}>
-      <button type="button" aria-label="Enter League Hub" onClick={onDismiss}
-        style={{ display: "block", background: "none", border: 0, borderRadius: "50%",
-          padding: 0, cursor: "pointer", maxWidth: "100%", lineHeight: 0 }}>
-        <img src="/jinga-dynasty.webp" alt="Jinga — The Dynasty championship seal"
-          width="850" height="850" fetchPriority="high"
-          style={{ display: "block", width: "min(88vw, 84svh, 680px)", maxWidth: "100%", height: "auto" }} />
-      </button>
+      <img src="/jinga-dynasty.webp" alt="Jinga — The Dynasty seal"
+        width="850" height="850" fetchPriority="high"
+        style={{ display: "block", width: "min(84vw, 68svh, 580px)", maxWidth: "100%", height: "auto" }} />
+      <button type="button" onClick={onDismiss} style={{
+        padding: ".85rem 2.25rem", color: "#8fddff", background: "#102b46",
+        border: "1px solid #44a9df", borderRadius: "5px", fontSize: ".85rem",
+        letterSpacing: ".08em", fontWeight: 700, cursor: "pointer",
+      }}>Click to Continue</button>
     </main>
   );
 }
@@ -919,8 +920,6 @@ function Overview({ castaways }) {
               <div style={{ color: team.color, marginBottom: "0.4rem" }}>{team.name}</div>
               <div className="hint">{team.members}</div>
               <div className="hint" style={{ marginTop: "0.25rem" }}>Final range: {FINAL_SCORE_RANGES[team.id].min}–{FINAL_SCORE_RANGES[team.id].max} pts</div>
-              {team.id === 2 && <div style={{ color: "#6ad5ff", fontSize: "0.78rem", marginTop: "0.35rem", fontWeight: 800 }}>SEASON 51 CHAMPION · TITLE CLINCHED</div>}
-              {CHAMPIONSHIP_ELIMINATED.has(team.id) && <div style={{ color: "#e2a36d", fontSize: "0.64rem", marginTop: "0.35rem", fontWeight: 600 }}>MATHEMATICALLY ELIMINATED</div>}
               {roster.length ? <>
                 <div className="hist-score" style={{ margin: "0.5rem 0" }}>{points} pts</div>
                 <div className="hint">{roster.filter(c => !c.eliminationOrder).length} of {roster.length} remaining</div>
@@ -1007,14 +1006,12 @@ function FinaleUpdate({ compact = false }) {
     <div style={{ marginBottom: "1.5rem" }}>
       {!compact && <><div className="page-title">Season 51 Finale</div><div className="page-subtitle">Heavy Is the Head That Wears the Crown · December 16, 2026</div></>}
       <div className="section-title">Finale Update · In Progress</div>
-      <div className="panel" style={{ borderColor: "#3289c7", background: "rgba(12,35,61,0.38)" }}>
-        <div style={{ fontSize: "1.1rem", marginBottom: "0.6rem", color: "#80d9ff", fontWeight: 800 }}>Jinga (Team Mackereth) has clinched its sixth fantasy championship!</div>
+      <div className="panel">
         <ul className="hint" style={{ paddingLeft: "1.2rem", marginTop: "0.8rem", lineHeight: 1.9 }}>
           <li>Sharonda Cox won the final-five immunity challenge.</li>
           <li>Michael Pinsky (Ojalu / Team Lestan) was voted out in fifth place, earning 15 fantasy points.</li>
           <li>Eric Macksoud (Jinga) won final-four immunity, guaranteeing a seat at Final Tribal Council. He will decide who competes in fire-making.</li>
           <li>Jelly, Eric, Devin and Sharonda remain. Fire-making and the jury vote are pending.</li>
-          <li>Jinga will finish with 60–68 fantasy points; Ojalu's final total is 53. Jinga wins in every remaining scenario.</li>
         </ul>
       </div>
     </div>
@@ -1033,7 +1030,6 @@ function WeekTwelve({ compact = false }) {
           <li>Michael Pinsky won his third individual immunity challenge of the season.</li>
           <li>Jelly, Mike, Sharonda and Eric voted for Thien An; Devin and Thien An voted for Eric.</li>
           <li>Five castaways remain, each with 15 provisional fantasy points. Jinga leads Ojalu 56–53 heading into the December 16 finale.</li>
-          <li>Only Jinga (Team Mackereth) and Ojalu (Team Lestan) remain in championship contention.</li>
         </ul>
         <a className="hint" style={{ color: "#6a9fd8", display: "inline-block", marginTop: "0.8rem" }} href="https://truedorktimes.com/s51/boxscores/e12.htm" target="_blank" rel="noopener noreferrer">Week 12 recap ↗</a>
       </div>
@@ -1089,7 +1085,6 @@ function WeekNine({ compact = false }) {
           <li>Carter Krull won individual immunity.</li>
           <li>Lewis chose to risk his position on the Million-Dollar Coin Flip; the losing result eliminated him without a vote.</li>
           <li>The nine remaining castaways now carry 11 provisional fantasy points each.</li>
-          <li>Weloki (Team Wells) and Miloa (Team Miller) are mathematically eliminated from championship contention.</li>
         </ul>
         <a className="hint" style={{ color: "#6a9fd8", display: "inline-block", marginTop: "0.8rem" }} href="https://www.paramountplus.com/sneak-peak/survivor-season-51-episode-9-recap/" target="_blank" rel="noopener noreferrer">Official Week 9 recap ↗</a>
       </div>
