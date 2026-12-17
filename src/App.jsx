@@ -9,8 +9,8 @@ const SPLASH_VERSION = "s51_dynasty_numbered_stars_v4";
 // three, which increase by two points each. Active players are provisional.
 // When players exit together, torch-snuffing order determines placement.
 const CURRENT_WEEK = 13;
-const ELIMINATIONS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 4, "Jenna Doore": 5, "Alexis Levine": 6, "Linnea Capobianco": 7, "Ori Jean-Charles": 8, "Brady Booker": 9, "Kristin Flickinger": 10, "Danny 'Kilby' Kilby": 11, "Lewis Kelly": 12, "Maggie Nestor": 13, "Carter Krull": 14, "Cristian Chavez": 15, "Thien An Nguyen": 16, "Michael Pinsky": 17 };
-const ELIMINATION_WEEKS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 3, "Jenna Doore": 4, "Alexis Levine": 5, "Linnea Capobianco": 5, "Ori Jean-Charles": 6, "Brady Booker": 7, "Kristin Flickinger": 8, "Danny 'Kilby' Kilby": 8, "Lewis Kelly": 9, "Maggie Nestor": 10, "Carter Krull": 10, "Cristian Chavez": 11, "Thien An Nguyen": 12, "Michael Pinsky": 13 };
+const ELIMINATIONS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 4, "Jenna Doore": 5, "Alexis Levine": 6, "Linnea Capobianco": 7, "Ori Jean-Charles": 8, "Brady Booker": 9, "Kristin Flickinger": 10, "Danny 'Kilby' Kilby": 11, "Lewis Kelly": 12, "Maggie Nestor": 13, "Carter Krull": 14, "Cristian Chavez": 15, "Thien An Nguyen": 16, "Michael Pinsky": 17, "Angelica 'Jelly' Loblack": 18 };
+const ELIMINATION_WEEKS = { "Aaliyah Puglia": 1, "Ana Sani": 2, "Rob Antonson": 3, "Patt Cannaday": 3, "Jenna Doore": 4, "Alexis Levine": 5, "Linnea Capobianco": 5, "Ori Jean-Charles": 6, "Brady Booker": 7, "Kristin Flickinger": 8, "Danny 'Kilby' Kilby": 8, "Lewis Kelly": 9, "Maggie Nestor": 10, "Carter Krull": 10, "Cristian Chavez": 11, "Thien An Nguyen": 12, "Michael Pinsky": 13, "Angelica 'Jelly' Loblack": 13 };
 const COMPLETED_ELIMINATIONS = Object.keys(ELIMINATIONS).length;
 function placementPoints(eliminationOrder, totalCastaways) {
   if (eliminationOrder <= 2) return 0;
@@ -23,8 +23,8 @@ function placementPoints(eliminationOrder, totalCastaways) {
 }
 function calcPoints(c) {
   const total = SEASONS.find(season => season.current).totalCastaways;
-  // Final immunity guarantees Eric a final-three placement.
-  const provisionalOrder = Math.max(COMPLETED_ELIMINATIONS + 1, c.name === "Eric Macksoud" ? total - 2 : 0);
+  // All remaining castaways have secured a final-three placement.
+  const provisionalOrder = COMPLETED_ELIMINATIONS + 1;
   return placementPoints(c.eliminationOrder ?? provisionalOrder, total);
 }
 
@@ -52,13 +52,13 @@ function loadDraft() {
 }
 
 // ─── Season config ────────────────────────────────────────────────────────────
-// Final-score ranges after Mike finished fifth and Eric secured final immunity.
-// Four contestants remain: Eric is guaranteed a seat at Final Tribal Council.
+// Final-score ranges after Jelly finished fourth in fire-making.
+// Eric, Devin and Sharonda are guaranteed seats at Final Tribal Council.
 const FINAL_SCORE_RANGES = {
-  1: { min: 30, max: 36 }, // Miloa / Miller
-  2: { min: 60, max: 68 }, // Jinga / Mackereth
+  1: { min: 32, max: 36 }, // Miloa / Miller
+  2: { min: 60, max: 64 }, // Jinga / Mackereth
   3: { min: 53, max: 53 }, // Ojalu / Lestan
-  4: { min: 43, max: 49 }, // Weloki / Wells
+  4: { min: 45, max: 49 }, // Weloki / Wells
 };
 
 const SEASONS = [
@@ -561,7 +561,7 @@ function hydrateCastaways(savedCastaways = []) {
     draftedBy: savedByName.get(base.name)?.draftedBy ?? base.draftedBy ?? null,
     eliminationOrder: ELIMINATIONS[base.name] ?? null,
     eliminatedWeek: ELIMINATION_WEEKS[base.name] ?? null,
-    tribe: (!ELIMINATIONS[base.name] || ["Brady Booker", "Kristin Flickinger", "Danny 'Kilby' Kilby", "Lewis Kelly", "Maggie Nestor", "Carter Krull", "Cristian Chavez", "Thien An Nguyen", "Michael Pinsky"].includes(base.name)) ? "Tovuto" : Object.entries(currentTribes).find(([, names]) => names.includes(base.name))?.[0] || (TOKA_NAMES.has(base.name) ? "Toka" : "Savu"),
+    tribe: (!ELIMINATIONS[base.name] || ["Brady Booker", "Kristin Flickinger", "Danny 'Kilby' Kilby", "Lewis Kelly", "Maggie Nestor", "Carter Krull", "Cristian Chavez", "Thien An Nguyen", "Michael Pinsky", "Angelica 'Jelly' Loblack"].includes(base.name)) ? "Tovuto" : Object.entries(currentTribes).find(([, names]) => names.includes(base.name))?.[0] || (TOKA_NAMES.has(base.name) ? "Toka" : "Savu"),
     id: i + 1,
   }));
 }
@@ -785,7 +785,7 @@ function Draft({ castaways, picks }) {
       <div className="page-subtitle">Draft complete · 5 rounds · 5 players per team</div>
       <div className="panel" style={{ marginBottom: "1.5rem" }}>
         <div className="section-title">All 20 picks confirmed</div>
-        <p className="hint">All four teams have five players. Aaliyah was eliminated in Week 1 and was not drafted. Ana (Jinga) was eliminated in Week 2. Rob and Patt (both Miloa) exited in Week 3. Jenna (Weloki) exited in Week 4; Alexis (Miloa) and Linnea (Ojalu) exited in Week 5. Ori (Weloki) exited in Week 6. Brady (Miloa) exited in Week 7 and later withdrew from the jury. Kristin (Weloki) and Kilby (Ojalu) exited together in Week 8. Lewis (Weloki) exited in Week 9 after losing the Million-Dollar Coin Flip. Maggie (Ojalu) and Carter (Jinga) were voted out in Week 10. Cristian (Ojalu) was voted out in Week 11. Thien An (Jinga) was voted out in Week 12. Mike (Ojalu) finished fifth during the finale.</p>
+        <p className="hint">All four teams have five players. Aaliyah was eliminated in Week 1 and was not drafted. Ana (Jinga) was eliminated in Week 2. Rob and Patt (both Miloa) exited in Week 3. Jenna (Weloki) exited in Week 4; Alexis (Miloa) and Linnea (Ojalu) exited in Week 5. Ori (Weloki) exited in Week 6. Brady (Miloa) exited in Week 7 and later withdrew from the jury. Kristin (Weloki) and Kilby (Ojalu) exited together in Week 8. Lewis (Weloki) exited in Week 9 after losing the Million-Dollar Coin Flip. Maggie (Ojalu) and Carter (Jinga) were voted out in Week 10. Cristian (Ojalu) was voted out in Week 11. Thien An (Jinga) was voted out in Week 12. Mike (Ojalu) finished fifth during the finale. Jelly (Jinga) finished fourth after losing the fire-making rematch to Devin (Weloki).</p>
       </div>
       <div className="section-title">Draft Board</div>
       <div style={{ overflowX: "auto", marginBottom: "1.5rem" }}>
@@ -820,11 +820,7 @@ function Scoring({ castaways }) {
     return { ...team, roster, score: roster.reduce((sum, c) => sum + calcPoints(c), 0) };
   }).sort((a, b) => b.score - a.score);
   const placements = [...castaways].sort((a, b) => {
-    if (a.eliminationOrder == null && b.eliminationOrder == null) {
-      if (a.name === "Eric Macksoud") return -1;
-      if (b.name === "Eric Macksoud") return 1;
-      return a.name.localeCompare(b.name);
-    }
+    if (a.eliminationOrder == null && b.eliminationOrder == null) return a.name.localeCompare(b.name);
     if (a.eliminationOrder == null) return -1;
     if (b.eliminationOrder == null) return 1;
     return b.eliminationOrder - a.eliminationOrder;
@@ -832,7 +828,7 @@ function Scoring({ castaways }) {
   return (
     <div>
       <div className="page-title">Scoring</div>
-      <div className="page-subtitle">Season 51 · Finale in progress · 4 remaining · Placement-based scoring</div>
+      <div className="page-subtitle">Season 51 · Finale in progress · 3 remaining · Placement-based scoring</div>
       <div className="section-title">Castaway Placement Results — Season 51</div>
       <div style={{ border: "1px solid rgba(255,255,255,0.07)", borderRadius: 4, overflowX: "auto" }}>
         <table className="hist-table" aria-label="Castaway placement results">
@@ -842,7 +838,7 @@ function Scoring({ castaways }) {
               const team = TEAMS.find(t => t.id === c.draftedBy);
               return <tr key={c.id}>
                 <td style={{ color: "#f0ebe0", fontFamily: "'Playfair Display',serif", fontWeight: 900 }}>
-                  {c.eliminationOrder == null ? (c.name === "Eric Macksoud" ? "Final 3 secured" : "Still in") : ordinal(total - c.eliminationOrder + 1)}
+                  {c.eliminationOrder == null ? "Final 3 secured" : ordinal(total - c.eliminationOrder + 1)}
                 </td>
                 <td style={{ color: "#f0ebe0" }}>{c.name}</td>
                 <td style={{ color: team?.color || "#777" }}>{team?.name || "—"}</td>
@@ -951,7 +947,7 @@ function Castaways({ castaways }) {
   return (
     <div>
       <div className="page-title">Season 51 Cast</div>
-      <div className="page-subtitle">Finale in progress · 4 remaining · 17 eliminated</div>
+      <div className="page-subtitle">Finale in progress · 3 remaining · 18 eliminated</div>
 
       <div className="section-title">Castaways — {listed.length}</div>
       <div className="castaways-grid">
@@ -999,7 +995,7 @@ function CastawayCard({ c }) {
         <div className="hint" style={{ margin: "0.4rem 0" }}>{TEAMS.find(t => t.id === c.draftedBy)?.name || "Not drafted"}</div>
         <div className="c-row">
           <span style={{ fontSize: "0.65rem", color: c.tribe === "Toka" ? "#e8c45b" : c.tribe === "Savu" ? "#c49be8" : c.tribe === "Dina" ? "#dc7979" : "#aaa" }}>{c.tribe}</span>
-          <span className={`c-tag ${c.eliminationOrder ? "eliminated" : "alive"}`}>{c.eliminationOrder ? `Out · Week ${c.eliminatedWeek}` : c.name === "Eric Macksoud" ? "Final 3 secured" : "In the game"}</span>
+          <span className={`c-tag ${c.eliminationOrder ? "eliminated" : "alive"}`}>{c.eliminationOrder ? `Out · Week ${c.eliminatedWeek}` : "Final 3 secured"}</span>
         </div>
         {c.eliminationOrder && <div className="hint" style={{ marginTop: "0.4rem" }}>{ordinal(22 - c.eliminationOrder)} place · {calcPoints(c)} fantasy points</div>}
       </div>
@@ -1017,8 +1013,10 @@ function FinaleUpdate({ compact = false }) {
         <ul className="hint" style={{ paddingLeft: "1.2rem", marginTop: "0.8rem", lineHeight: 1.9 }}>
           <li>Sharonda Cox won the final-five immunity challenge.</li>
           <li>Michael Pinsky (Ojalu / Team Lestan) was voted out in fifth place, earning 15 fantasy points.</li>
-          <li>Eric Macksoud (Jinga) won final-four immunity, guaranteeing a seat at Final Tribal Council. He will decide who competes in fire-making.</li>
-          <li>Jelly, Eric, Devin and Sharonda remain. Fire-making and the jury vote are pending.</li>
+          <li>Eric Macksoud (Jinga) won final-four immunity, guaranteeing a seat at Final Tribal Council.</li>
+          <li>Jelly and Devin competed in fire-making. Neither could start a fire in the first round, resulting in a draw. They reset and competed again.</li>
+          <li>Devin Way (Weloki) won the fire-making rematch. Angelica &quot;Jelly&quot; Loblack (Jinga) finished fourth, earning 16 fantasy points.</li>
+          <li>Eric, Devin and Sharonda advance to Final Tribal Council. The jury vote is pending.</li>
         </ul>
       </div>
     </div>
